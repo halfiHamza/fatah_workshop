@@ -23,7 +23,7 @@ class BannerLogo extends GetView {
         const SizedBox(
           width: 10,
         ),
-        const Column(
+        Column(
           children: [
             Text(
               "PC - Fix Oran",

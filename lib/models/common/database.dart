@@ -33,15 +33,25 @@ class SqlDb {
       Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'];
 
   initDb() async {
+    sqfliteFfiInit();
     String? myDbName = await dbName;
     var databaseFactory = databaseFactoryFfi;
-    databaseFactory.setDatabasesPath('$userHome/workshop databases/');
+    final dbDir = Directory('$userHome/workshop databases');
+    if (!await dbDir.exists()) {
+      await dbDir.create(recursive: true);
+    }
+    databaseFactory.setDatabasesPath(dbDir.path);
     Database localdb = await databaseFactory.openDatabase(myDbName,
         options: OpenDatabaseOptions(
           singleInstance: false,
           readOnly: false,
           onConfigure: _onCreate,
         ));
+    try {
+      await localdb.execute('ALTER TABLE repair ADD COLUMN serial_number TEXT');
+    } catch (_) {
+      // Column already exists on upgraded databases.
+    }
     return localdb;
   }
 
@@ -55,6 +65,7 @@ class SqlDb {
             `price` REAL,
             `remark` TEXT VARCHAR(255),
             `level` INTEGER DEFAULT 0,
+            `serial_number` TEXT,
             `picture_a` TEXT,
             `picture_b` TEXT,
             `picture_c` TEXT)
@@ -91,7 +102,7 @@ class SqlDb {
       {required String table, required String colId, required int id}) async {
     Database? myDb = await db;
     List<Map> response = await myDb!.query(table,
-        columns: ['picture_a, picture_b, picture_c'],
+        columns: ['picture_a', 'picture_b', 'picture_c'],
         where: '$colId = ?',
         whereArgs: [id]);
     return response;
@@ -106,10 +117,15 @@ class SqlDb {
     return response;
   }
 
-  executeQuery({required String query}) async {
+  Future<List<Map<String, Object?>>> executeQuery({
+    required String query,
+    List<Object?>? args,
+  }) async {
     Database? myDb = await db;
-    List<Map> response = await myDb!.rawQuery(query);
-    return response;
+    final rows = await myDb!.rawQuery(query, args);
+    return rows
+        .map((row) => Map<String, Object?>.from(row))
+        .toList(growable: true);
   }
 
   fakeData() async {

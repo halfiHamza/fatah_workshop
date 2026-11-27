@@ -13,15 +13,16 @@ void main() async {
 
   final SharedPreferences sharedPref = await SharedPreferences.getInstance();
   String? themePref = sharedPref.getString('theme');
+  if (themePref == null) {
+    themePref = 'light';
+    await sharedPref.setString('theme', themePref);
+  }
+  themeController.themeMode.value = themePref;
   // debugPaintLayerBordersEnabled = true;
   runApp(GetMaterialApp(
     debugShowCheckedModeBanner: false,
-    themeMode: themeController.themeMode.value == "light"
-        ? ThemeMode.light
-        : ThemeMode.dark,
-    theme: (themePref == 'light' || themePref == null)
-        ? CustomTheme.customLightTheme
-        : CustomTheme.customDarkTheme,
+    themeMode: themePref == 'light' ? ThemeMode.light : ThemeMode.dark,
+    theme: CustomTheme.customLightTheme,
     darkTheme: CustomTheme.customDarkTheme,
     initialRoute: "/",
     getPages: [

@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:mime/mime.dart';
 import 'package:fatah_workshop/models/common/database.dart';
+import 'package:fatah_workshop/models/statistic/statics_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -27,20 +29,20 @@ class InputController extends GetxController {
   // input form controller
   final receiveNumber = TextEditingController();
   final itemName = TextEditingController();
+  final serialNumber = TextEditingController();
   final itemPrice = TextEditingController();
   final remark = TextEditingController();
   // item multi image picker controller
   final imageController = MultiImagePickerController(
       maxImages: 3,
-      allowedImageTypes: ['png', 'jpg', 'jpeg'],
-      withData: true,
-      withReadStream: true,
+      picker: pickImages,
       images: <ImageFile>[] // array of pre/default selected images
       );
   // clear form input cell
   restForm() {
     receiveNumber.clear();
     itemName.clear();
+    serialNumber.clear();
     itemPrice.clear();
     remark.clear();
     dropDownValue.value = 0;
@@ -49,12 +51,15 @@ class InputController extends GetxController {
     edit.value = false;
   }
 
-  Map<String, Object?> globalInput() {
+  Map<String, Object?> globalInput({num? price}) {
+    final parsedPrice = price ?? double.tryParse(itemPrice.text.trim()) ?? 0;
     return {
       'day': '$itemDate',
       'receive_n': receiveNumber.text,
       'item': itemName.text,
-      'price': itemPrice.text,
+      'serial_number':
+          serialNumber.text.trim().isEmpty ? null : serialNumber.text.trim(),
+      'price': parsedPrice,
       'remark': remark.text,
       'level': dropDownValue.value,
       'picture_a': pictures.isNotEmpty ? pictures[0] : null,
@@ -72,14 +77,15 @@ class InputController extends GetxController {
     if (pictures.isNotEmpty) {
       for (String column in pictureColumns) {
         if (pictures[0][column] != null) {
-          String picExtension = extensionFromMime(lookupMimeType('',
-              headerBytes: base64Decode(pictures[0][column]))!);
+          final bytes = base64Decode(pictures[0][column] as String);
+          String picExtension =
+              extensionFromMime(lookupMimeType('', headerBytes: bytes) ?? '') ??
+                  'png';
           if (picExtension == 'jpe') {
             picExtension = 'jpeg';
           }
           String picPath = '${tempDir.path.toString()}\\$column.$picExtension';
-          await File(picPath).writeAsBytes(base64Decode(pictures[0][column]),
-              mode: FileMode.write);
+          await File(picPath).writeAsBytes(bytes, mode: FileMode.write);
           imageController.addImage(ImageFile(column,
               name: column, extension: picExtension, path: picPath));
         }
@@ -89,31 +95,38 @@ class InputController extends GetxController {
 
   // encode pictures to base64 and append it to list of pictures
   convertPictures() async {
-    imageController.images.toList().forEach((image) {
+    pictures.clear();
+    for (final image in imageController.images.toList()) {
       if (image.hasPath) {
-        final bytes = File(image.path.toString()).readAsBytesSync();
-        String img64 = base64Encode(bytes);
-        pictures.add(img64);
+        final bytes = await File(image.path.toString()).readAsBytes();
+        pictures.add(base64Encode(bytes));
       }
-    });
+    }
   }
 
   // insert item data into database
   Future<Map> addItem() async {
-    convertPictures();
-    Map<String, Object?> data = globalInput();
+    final parsedPrice = double.tryParse(itemPrice.text.trim());
+    if (parsedPrice == null) {
+      Get.snackbar('Invalid price', 'Enter a valid price',
+          backgroundColor: Colors.red, colorText: Colors.white);
+      return {};
+    }
+    await convertPictures();
+    Map<String, Object?> data = globalInput(price: parsedPrice);
     int response = await db.insertData(table: "repair", data: data);
     Map newItem = {
       'id': response,
       'day': '$itemDate',
       'receive_n': receiveNumber.text,
       'item': itemName.text,
-      'price': int.parse(itemPrice.text),
+      'price': parsedPrice,
       'remark': remark.text,
       'level': dropDownValue.value
     };
     if (response != 0) {
       restForm();
+      refreshStatisticsIfRegistered();
     }
     Get.snackbar(
       'New item',
@@ -136,11 +149,14 @@ class InputController extends GetxController {
     cardId.value = card['id'];
     currentDate.value = DateFormat.yMMMEd().format(DateTime.parse(card['day']));
     itemDate.value = DateFormat('y-MM-dd').format(DateTime.parse(card['day']));
-    receiveNumber.text = card['receive_n'].toString();
-    itemName.text = card['item'];
-    String price = card['price'].toString();
-    itemPrice.text = double.parse(price).toInt().toString();
-    remark.text = card['remark'];
+    receiveNumber.text = card['receive_n']?.toString() ?? '';
+    itemName.text = card['item']?.toString() ?? '';
+    serialNumber.text = card['serial_number']?.toString() ?? '';
+    final price = double.tryParse(card['price']?.toString() ?? '') ?? 0.0;
+    itemPrice.text = price == price.roundToDouble()
+        ? price.toInt().toString()
+        : price.toString();
+    remark.text = card['remark']?.toString() ?? '';
     dropDownValue.value = card['level'];
     getPictures();
     Get.snackbar(
@@ -156,8 +172,14 @@ class InputController extends GetxController {
 
   // update item data in database
   updateData() async {
-    convertPictures();
-    Map<String, Object?> data = globalInput();
+    final parsedPrice = double.tryParse(itemPrice.text.trim());
+    if (parsedPrice == null) {
+      Get.snackbar('Invalid price', 'Enter a valid price',
+          backgroundColor: Colors.red, colorText: Colors.white);
+      return null;
+    }
+    await convertPictures();
+    Map<String, Object?> data = globalInput(price: parsedPrice);
     int response = await db.updateData(
         table: "repair", colId: 'id', id: cardId.value, data: data);
     if (response == 1) {
@@ -168,7 +190,7 @@ class InputController extends GetxController {
           'day': '$itemDate',
           'receive_n': receiveNumber.text,
           'item': itemName.text,
-          'price': itemPrice.text,
+          'price': parsedPrice,
           'remark': remark.text,
           'level': dropDownValue.value
         }
@@ -176,7 +198,34 @@ class InputController extends GetxController {
       restForm();
       cardId.value = 0;
       cardIndex.value = 0;
+      refreshStatisticsIfRegistered();
       return editedItem;
     }
   }
+}
+
+Future<List<ImageFile>> pickImages(int pickCount, Object? params) async {
+  const allowed = ['png', 'jpg', 'jpeg'];
+  final result = await FilePicker.pickFiles(
+    allowMultiple: pickCount > 1,
+    type: FileType.custom,
+    allowedExtensions: allowed,
+    withData: false,
+  );
+  if (result != null && result.files.isNotEmpty) {
+    return result.files
+        .where((e) =>
+            e.extension != null && allowed.contains(e.extension!.toLowerCase()))
+        .map(
+          (e) => ImageFile(
+            UniqueKey().toString(),
+            name: e.name,
+            extension: e.extension!,
+            bytes: e.bytes,
+            path: e.path,
+          ),
+        )
+        .toList();
+  }
+  return [];
 }

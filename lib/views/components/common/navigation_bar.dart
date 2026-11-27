@@ -44,12 +44,13 @@ class _NavBarState extends State<NavBar> {
                 },
                 icon: const Icon(FluentIcons.settings_20_regular)),
             IconButton(
-              onPressed: () {
-                themeController.changeTheme();
+              onPressed: () async {
+                await themeController.changeTheme();
+                if (!mounted) return;
                 setState(() {
-                  modeIcon = widget.sharedPref.getString('theme') == 'light'
-                      ? const Icon(FluentIcons.weather_sunny_20_regular)
-                      : const Icon(FluentIcons.weather_moon_20_regular);
+                  modeIcon = themeController.themeMode.value == 'light'
+                      ? const Icon(FluentIcons.weather_moon_20_regular)
+                      : const Icon(FluentIcons.weather_sunny_20_regular);
                 });
               },
               icon: modeIcon,

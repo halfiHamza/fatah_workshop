@@ -13,7 +13,7 @@ class CustomTitleBar extends StatelessWidget {
         children: [
           Expanded(
               child: MoveWindow(
-            child: const Padding(
+            child: Padding(
                 padding: EdgeInsets.only(left: 20.0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,

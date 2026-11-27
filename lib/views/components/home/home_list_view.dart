@@ -125,6 +125,19 @@ class _DataGridViewState extends State<DataGridView> {
                                   ),
                                   overflow: TextOverflow.clip,
                                 ),
+                                if (controller.data[index]['serial_number'] != null &&
+                                    controller.data[index]['serial_number'].toString().trim().isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 4),
+                                    child: Text(
+                                      'Serial: ${controller.data[index]['serial_number']}',
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                  ),
                                 const SizedBox(
                                   height: 15,
                                 ),
@@ -171,7 +184,9 @@ class _DataGridViewState extends State<DataGridView> {
                         children: [
                           IconButton(
                               onPressed: () {
-                                picturesController.showPictures(context: context, id: controller.data[index]['id']);
+                                picturesController.showPictures(
+                                    context: context,
+                                    id: controller.data[index]['id'] as int);
                               },
                               tooltip: "Item pictures",
                               icon: const Icon(
@@ -193,7 +208,7 @@ class _DataGridViewState extends State<DataGridView> {
                                   )),
                               IconButton(
                                   onPressed: () => deleteCard(
-                                      id: controller.data[index]['id'],
+                                      id: controller.data[index]['id'] as int,
                                       index: index),
                                   tooltip: "Delete this item",
                                   icon: const Icon(

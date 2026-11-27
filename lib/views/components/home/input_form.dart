@@ -41,7 +41,7 @@ class _InputFormState extends State<InputForm> {
                   size: 50,
                 ),
                 iconColor: const Color(0xFF526480),
-                content: const SizedBox(
+                content: SizedBox(
                   height: 40,
                   child: Column(
                     children: [
@@ -180,6 +180,22 @@ class _InputFormState extends State<InputForm> {
             height: 10.0,
           ),
           TextField(
+            controller: inputController.serialNumber,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.w600),
+            textCapitalization: TextCapitalization.characters,
+            decoration: const InputDecoration(
+                border: OutlineInputBorder(borderSide: BorderSide(width: 0.5)),
+                label: Text(
+                  "Serial number",
+                  style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.w600),
+                  textAlign: TextAlign.center,
+                )),
+          ),
+          const SizedBox(
+            height: 10.0,
+          ),
+          TextField(
             controller: inputController.itemPrice,
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.w600),
@@ -280,6 +296,7 @@ class _InputFormState extends State<InputForm> {
           ),
           MultiImagePickerView(
             controller: inputController.imageController,
+            shrinkWrap: true,
             padding: const EdgeInsets.all(10),
           ),
           const SizedBox(

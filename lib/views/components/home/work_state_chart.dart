@@ -147,7 +147,7 @@ Widget bottomTitleWidgets(double value, TitleMeta meta) {
   }
 
   return SideTitleWidget(
-    axisSide: meta.axisSide,
+    meta: meta,
     child: text,
   );
 }

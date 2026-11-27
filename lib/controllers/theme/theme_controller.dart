@@ -9,19 +9,15 @@ class ThemeController extends GetxController {
   Future changeTheme() async {
     final SharedPreferences sharedPref = await SharedPreferences.getInstance();
     if (Get.isDarkMode) {
-      Get.changeThemeMode(ThemeMode.light);
-      Get.changeTheme(
-        CustomTheme.customLightTheme,
-      );
-      await sharedPref.setString('theme', 'light');
       themeMode.value = 'light';
+      Get.changeThemeMode(ThemeMode.light);
+      Get.changeTheme(CustomTheme.customLightTheme);
+      await sharedPref.setString('theme', 'light');
     } else {
-      Get.changeThemeMode(ThemeMode.dark);
-      Get.changeTheme(
-        CustomTheme.customDarkTheme,
-      );
-      await sharedPref.setString('theme', 'dark');
       themeMode.value = 'dark';
+      Get.changeThemeMode(ThemeMode.dark);
+      Get.changeTheme(CustomTheme.customDarkTheme);
+      await sharedPref.setString('theme', 'dark');
     }
   }
 

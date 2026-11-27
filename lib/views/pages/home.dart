@@ -40,7 +40,7 @@ class _HomePageState extends State<HomePage> {
                           SearchInput(),
                         ],
                       ),
-                      const Row(
+                      Row(
                         children: [
                           Expanded(
                             child: SingleChildScrollView(

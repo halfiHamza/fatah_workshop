@@ -1,4 +1,5 @@
 import 'package:fatah_workshop/models/common/database.dart';
+import 'package:fatah_workshop/models/statistic/statics_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -18,13 +19,16 @@ class DataController extends GetxController {
     if (search.isNotEmpty) {
       result = await db.executeQuery(
           query:
-              "SELECT id, day, receive_n, item, price, remark, level FROM repair WHERE item LIKE '%$search%' OR receive_n LIKE '$search%'ORDER BY id DESC");
+              "SELECT id, day, receive_n, item, serial_number, price, remark, level FROM repair WHERE item LIKE ? OR receive_n LIKE ? OR serial_number LIKE ? ORDER BY id DESC",
+          args: ['%$search%', '$search%', '%$search%']);
     } else {
       if (levels.isNotEmpty) {
         data.clear();
+        final placeholders = List.filled(levels.length, '?').join(', ');
         result = await db.executeQuery(
             query:
-                "SELECT id, day, receive_n, item, price, remark, level FROM repair WHERE level in ${levels.map((e) => e)} ORDER BY id DESC");
+                "SELECT id, day, receive_n, item, serial_number, price, remark, level FROM repair WHERE level IN ($placeholders) ORDER BY id DESC",
+            args: levels.toList());
       }
     }
     if (result.isNotEmpty) {
@@ -46,6 +50,7 @@ class DataController extends GetxController {
     if (response == 1) {
       var receiveN = data[index]['receive_n'];
       data.removeAt(index);
+      refreshStatisticsIfRegistered();
       Get.snackbar(
         'Item deleted',
         'You delete item with R/N°: $receiveN',

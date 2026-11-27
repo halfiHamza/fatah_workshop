@@ -102,7 +102,7 @@ class _LevelPieChartState extends State<LevelPieChart> {
           const SizedBox(
             width: 30,
           ),
-          const Column(
+          Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[

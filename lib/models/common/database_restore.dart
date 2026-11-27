@@ -13,7 +13,7 @@ class DbRestore {
     final receivePort = ReceivePort();
     Database? db = await databaseFactory.openDatabase(dbName);
     List<Map> response = await db.rawQuery(
-        "SELECT day, receive_n, item, price, remark, level, picture_a, picture_b, picture_c FROM repair");
+        "SELECT day, receive_n, item, price, remark, level, serial_number, picture_a, picture_b, picture_c FROM repair");
     if (response.isNotEmpty) {
       data.addAll(response);
       await Isolate.spawn(restore, [receivePort.sendPort, data]);
@@ -40,6 +40,9 @@ class DbRestore {
             options: OpenDatabaseOptions(
               onConfigure: _onCreate,
             ));
+        try {
+          await db.execute('ALTER TABLE repair ADD COLUMN serial_number TEXT');
+        } catch (_) {}
         await db.insert("repair", {
           'day': element['day'],
           'receive_n': element['receive_n'],
@@ -47,6 +50,7 @@ class DbRestore {
           'price': element['price'],
           'remark': '${element['remark']}',
           'level': element['level'],
+          'serial_number': element['serial_number'],
           'picture_a': '${element['picture_a']}',
           'picture_b': '${element['picture_b']}',
           'picture_c': '${element['picture_c']}'
@@ -68,6 +72,7 @@ class DbRestore {
             `price` REAL,
             `remark` TEXT VARCHAR(255),
             `level` INTEGER DEFAULT 0,
+            `serial_number` TEXT,
             `picture_a` TEXT,
             `picture_b` TEXT,
             `picture_c` TEXT)

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:fatah_workshop/models/common/database.dart';
 import 'package:fatah_workshop/models/common/database_restore.dart';
+import 'package:fatah_workshop/models/statistic/statics_controller.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
@@ -29,11 +30,11 @@ class SettingsController extends GetxController {
     final SharedPreferences sharedPref = await SharedPreferences.getInstance();
     int? chargePref = sharedPref.getInt("charge");
     if (value > 0) {
-      sharedPref.setInt("charge", value);
+      await sharedPref.setInt("charge", value);
+      reloadStatisticsChargeIfRegistered();
     } else {
-      chargePref != null
-          ? chargeController.text = chargePref.toString()
-          : chargeController.text = '492000';
+      chargeController.text =
+          (chargePref ?? StaticsController.defaultMonthlyCharge).toString();
     }
   }
 
@@ -48,8 +49,12 @@ class SettingsController extends GetxController {
     await for (var entity in dbDir.list(recursive: true, followLinks: false)) {
       dbFiles.add(entity.path.split('\\').last);
     }
-    dropDownValue.value = dbFiles.indexOf(databaseName);
-    selectedFile.value = databaseName;
+    int index = dbFiles.indexOf(databaseName);
+    if (index < 0 && dbFiles.isNotEmpty) {
+      index = 0;
+    }
+    dropDownValue.value = index;
+    selectedFile.value = dbFiles.isNotEmpty ? dbFiles[index] : databaseName;
   }
 
   settingsDialog({required BuildContext context}) async {
@@ -72,7 +77,7 @@ class SettingsController extends GetxController {
                       children: [
                         const Divider(),
                         // database settings
-                        const Row(
+                        Row(
                           children: [
                             Icon(FluentIcons.database_48_regular),
                             SizedBox(
@@ -202,7 +207,7 @@ class SettingsController extends GetxController {
                                   IconButton(
                                       onPressed: () async {
                                         FilePickerResult? result =
-                                            await FilePicker.platform.pickFiles(
+                                            await FilePicker.pickFiles(
                                                 initialDirectory: "databases",
                                                 type: FileType.custom,
                                                 allowedExtensions: ['db']);
@@ -212,6 +217,7 @@ class SettingsController extends GetxController {
                                               .toString();
                                           dbRestore.progress.value = true;
                                           await dbRestore.readDbFile(filePath);
+                                          empty.value = false;
                                         } else {
                                           empty.value = true;
                                         }
@@ -248,7 +254,7 @@ class SettingsController extends GetxController {
                             : const SizedBox()),
                         // monthly charge
                         const Divider(),
-                        const Row(
+                        Row(
                           children: [
                             Icon(FluentIcons.chart_multiple_20_regular),
                             SizedBox(

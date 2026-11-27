@@ -11,24 +11,15 @@ class LevelChartController extends GetxController {
     levels.clear();
     totalLevels = 0;
     percentages.clear();
-    
-    List<Map> normal = await db.executeQuery(
-        query: "SELECT count(level) as normal FROM repair WHERE level = 0"
-    );
-    if(normal[0]['normal'] != 0){
-      levels.addAll(normal[0]);
-    }
-    List<Map> medium = await db.executeQuery(
-        query: "SELECT count(level) as medium FROM repair WHERE level = 1"
-    );
-    if(medium[0]['medium'] != 0){
-      levels.addAll(medium[0]);
-    }
-    List<Map> hard = await db.executeQuery(
-        query: "SELECT count(level) as hard FROM repair WHERE level = 2"
-    );
-    if(hard[0]['hard'] != 0){
-      levels.addAll(hard[0]);
+
+    List<Map> rows = await db.executeQuery(
+        query: "SELECT level, COUNT(*) as c FROM repair WHERE level IN (0,1,2) GROUP BY level");
+    for (final row in rows) {
+      final level = row['level'];
+      final count = row['c'];
+      if (level == 0) levels['normal'] = count;
+      if (level == 1) levels['medium'] = count;
+      if (level == 2) levels['hard'] = count;
     }
 
     if (levels.isNotEmpty) {
