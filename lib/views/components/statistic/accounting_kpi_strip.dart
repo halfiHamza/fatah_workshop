@@ -2,6 +2,7 @@
 import 'package:fatah_workshop/controllers/settings_controller.dart';
 import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/models/statistic/statics_controller.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

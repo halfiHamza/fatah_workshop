@@ -1,11 +1,11 @@
 import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/models/common/database.dart';
 import 'package:flutter/gestures.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'dart:convert';
-import 'dart:typed_data';
 
 class PicturesController extends GetxController {
   final SqlDb db = SqlDb();

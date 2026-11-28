@@ -2,12 +2,13 @@
 import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/models/statistic/statics_controller.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 
 class DailyStatics extends StatelessWidget {
-  DailyStatics({Key? key, required this.controller}) : super(key: key);
+  const DailyStatics({Key? key, required this.controller}) : super(key: key);
 
   final StaticsController controller;
 

@@ -2,6 +2,7 @@
 import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/models/statistic/statics_controller.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -108,7 +109,7 @@ class MonthlyStatic extends StatelessWidget {
                               const SizedBox(height: 10),
                               Text(
                                 l10n.items,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -131,7 +132,7 @@ class MonthlyStatic extends StatelessWidget {
                                   Text(
                                     l10n.totalAmount,
                                     style:
-                                        TextStyle(fontWeight: FontWeight.w600),
+                                        const TextStyle(fontWeight: FontWeight.w600),
                                   ),
                                   Text(
                                     StaticsController.formatMoney(total),
@@ -148,7 +149,7 @@ class MonthlyStatic extends StatelessWidget {
                                   Text(
                                     l10n.afterCharge,
                                     style:
-                                        TextStyle(fontWeight: FontWeight.w600),
+                                        const TextStyle(fontWeight: FontWeight.w600),
                                   ),
                                   Text(
                                     StaticsController.formatMoney(net),

@@ -5,6 +5,7 @@ import 'package:fatah_workshop/models/home/level_chart_controller.dart';
 import 'package:fatah_workshop/models/home/work_state_controller.dart';
 import 'package:fatah_workshop/views/components/common/banner.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -343,7 +344,8 @@ class _InputFormState extends State<InputForm> {
                     ? Text(l10n.editItem)
                     : Text(l10n.addItem),
                 style: const ButtonStyle(
-                    minimumSize: MaterialStatePropertyAll(Size(200, 50))),
+// ignore: deprecated_member_use
+                    minimumSize: WidgetStatePropertyAll(Size(200, 50))),
               )),
           const SizedBox(
             height: 80.0,

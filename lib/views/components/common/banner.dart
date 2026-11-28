@@ -1,5 +1,6 @@
 import 'package:fatah_workshop/controllers/theme/theme_controller.dart';
 import 'package:fatah_workshop/l10n/l10n.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -26,7 +27,7 @@ class BannerLogo extends GetView {
         ),
         Column(
           children: [
-            Text(
+            const Text(
               "PC - Fix Oran",
               style: TextStyle(
                   fontWeight: FontWeight.bold,

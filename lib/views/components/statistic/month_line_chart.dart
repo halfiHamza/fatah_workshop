@@ -3,6 +3,7 @@ import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/models/statistic/statics_controller.dart';
 import 'package:fatah_workshop/ui/themes.dart';
 import 'package:fl_chart/fl_chart.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -29,7 +30,7 @@ class _LineChartState extends State<MonthsLineChart> {
       children: [
         Text(
           l10n.monthlyStatistics,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
             color: AppColors.contentColorBlue,
@@ -65,15 +66,15 @@ class _LineChartState extends State<MonthsLineChart> {
                       ? 1
                       : widget.controller.maxY.value,
                   minY: 0,
-                  titlesData: FlTitlesData(
+                  titlesData: const FlTitlesData(
                     show: true,
-                    rightTitles: const AxisTitles(
+                    rightTitles: AxisTitles(
                       sideTitles: SideTitles(showTitles: false),
                     ),
-                    topTitles: const AxisTitles(
+                    topTitles: AxisTitles(
                       sideTitles: SideTitles(showTitles: false),
                     ),
-                    leftTitles: const AxisTitles(
+                    leftTitles: AxisTitles(
                       sideTitles: SideTitles(showTitles: false),
                     ),
                     bottomTitles: AxisTitles(
@@ -88,7 +89,7 @@ class _LineChartState extends State<MonthsLineChart> {
                   gridData: FlGridData(
                     show: true,
                     drawVerticalLine: false,
-                    getDrawingHorizontalLine: (_) => FlLine(
+                    getDrawingHorizontalLine: (_) => const FlLine(
                       color: AppColors.mainGridLineColor,
                       strokeWidth: 1,
                     ),

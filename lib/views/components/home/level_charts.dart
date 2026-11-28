@@ -2,6 +2,7 @@ import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/ui/themes.dart';
 import 'package:fatah_workshop/models/home/level_chart_controller.dart';
 import 'package:fl_chart/fl_chart.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -112,7 +113,7 @@ class _LevelPieChartState extends State<LevelPieChart> {
                 text: l10n.levelNormal,
                 isSquare: false,
               ),
-              SizedBox(
+              const SizedBox(
                 height: 4,
               ),
               Indicator(
@@ -120,7 +121,7 @@ class _LevelPieChartState extends State<LevelPieChart> {
                 text: l10n.levelMedium,
                 isSquare: false,
               ),
-              SizedBox(
+              const SizedBox(
                 height: 4,
               ),
               Indicator(
@@ -128,7 +129,7 @@ class _LevelPieChartState extends State<LevelPieChart> {
                 text: l10n.levelHard,
                 isSquare: false,
               ),
-              SizedBox(
+              const SizedBox(
                 height: 4,
               )
             ],

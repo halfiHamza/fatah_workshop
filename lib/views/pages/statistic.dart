@@ -6,6 +6,7 @@ import 'package:fatah_workshop/views/components/statistic/daily_statistic.dart';
 import 'package:fatah_workshop/views/components/statistic/month_line_chart.dart';
 import 'package:fatah_workshop/views/components/statistic/monthly_statistic.dart';
 import 'package:fatah_workshop/views/components/statistic/statistic_tabs.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';

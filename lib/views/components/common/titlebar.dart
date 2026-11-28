@@ -1,4 +1,5 @@
 import 'package:bitsdojo_window/bitsdojo_window.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 class CustomTitleBar extends StatelessWidget {
@@ -13,7 +14,7 @@ class CustomTitleBar extends StatelessWidget {
         children: [
           Expanded(
               child: MoveWindow(
-            child: Padding(
+            child: const Padding(
                 padding: EdgeInsets.only(left: 20.0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,

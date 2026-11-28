@@ -6,6 +6,7 @@ import 'package:fatah_workshop/views/components/common/navigation_bar.dart';
 import 'package:fatah_workshop/views/components/common/titlebar.dart';
 import 'package:fatah_workshop/views/pages/home.dart';
 import 'package:fatah_workshop/views/pages/statistic.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -39,7 +40,7 @@ class _IndexState extends State<Index> {
             }),
             child: Column(
               children: [
-                CustomTitleBar(),
+                const CustomTitleBar(),
                 Expanded(
                   child: Stack(
                     children: [

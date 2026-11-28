@@ -2,6 +2,7 @@ import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/ui/themes.dart';
 import 'package:fatah_workshop/models/home/work_state_controller.dart';
 import 'package:fl_chart/fl_chart.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:get/get.dart';
@@ -47,7 +48,7 @@ class _LineChartState extends State<WorkLineChart> {
                     minX: 1,
                     maxY: workStateController.maxY.value,
                     minY: workStateController.minY.value,
-                    titlesData: FlTitlesData(
+                    titlesData: const FlTitlesData(
                         show: true,
                         rightTitles: AxisTitles(
                           sideTitles: SideTitles(showTitles: false),
@@ -64,7 +65,7 @@ class _LineChartState extends State<WorkLineChart> {
                                 reservedSize: 30,
                                 interval: 1,
                                 getTitlesWidget: bottomTitleWidgets))),
-                    gridData: FlGridData(show: false),
+                    gridData: const FlGridData(show: false),
                     borderData: FlBorderData(
                         border: Border.all(style: BorderStyle.none)),
                     lineBarsData: [
@@ -82,14 +83,15 @@ class _LineChartState extends State<WorkLineChart> {
                         ),
                         barWidth: 2,
                         isStrokeCapRound: true,
-                        dotData: FlDotData(
+                        dotData: const FlDotData(
                           show: false,
                         ),
                         belowBarData: BarAreaData(
                           show: true,
                           gradient: LinearGradient(
                             colors: gradientColors
-                                .map((color) => color.withOpacity(0.3))
+// ignore: deprecated_member_use
+                                .map((color) => color.withValues(alpha: 0.3))
                                 .toList(),
                           ),
                         ),

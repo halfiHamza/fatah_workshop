@@ -1,5 +1,6 @@
 import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/models/home/home_list_view_controller.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -41,7 +42,7 @@ class _HomePageState extends State<HomePage> {
                           SearchInput(),
                         ],
                       ),
-                      Row(
+                      const Row(
                         children: [
                           Expanded(
                             child: SingleChildScrollView(

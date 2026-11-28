@@ -1,6 +1,7 @@
 // language: Dart, file: lib/views/components/statistic/accounting_month_cards.dart, target: Flutter desktop
 import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/models/statistic/statics_controller.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -16,7 +17,7 @@ class AccountingMonthCards extends StatelessWidget {
       children: [
         Text(
           l10n.monthlyProfit,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
             color: Colors.blue,

@@ -1,5 +1,6 @@
 import 'package:fatah_workshop/models/common/database.dart';
 import 'package:fatah_workshop/models/statistic/statics_controller.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

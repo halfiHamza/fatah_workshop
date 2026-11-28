@@ -5,6 +5,7 @@ import 'package:fatah_workshop/views/components/statistic/accounting_entry_dialo
 import 'package:fatah_workshop/views/components/statistic/accounting_entry_panel.dart';
 import 'package:fatah_workshop/views/components/statistic/accounting_kpi_strip.dart';
 import 'package:fatah_workshop/views/components/statistic/profit_period_cards.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -96,7 +97,7 @@ class AccountingDashboard extends StatelessWidget {
                     children: [
                       Text(
                         l10n.netProfit,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.2,
@@ -116,7 +117,7 @@ class AccountingDashboard extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         l10n.netFormula,
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
+                        style: const TextStyle(fontSize: 11, color: Colors.grey),
                       ),
                     ],
                   ),

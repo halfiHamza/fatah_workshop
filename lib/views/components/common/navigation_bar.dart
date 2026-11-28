@@ -5,6 +5,7 @@ import 'package:fatah_workshop/controllers/settings_controller.dart';
 import 'package:fatah_workshop/controllers/theme/theme_controller.dart';
 import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';

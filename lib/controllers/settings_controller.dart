@@ -6,6 +6,7 @@ import 'package:fatah_workshop/models/common/database_restore.dart';
 import 'package:fatah_workshop/models/statistic/statics_controller.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -72,7 +73,8 @@ class SettingsController extends GetxController {
       context: context,
       barrierLabel: l10n.settingsAction,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.5),
+// ignore: deprecated_member_use
+      barrierColor: Colors.black.withValues(alpha: 0.5),
       transitionDuration: const Duration(milliseconds: 700),
       pageBuilder: (context, __, ___) {
         return Obx(() => Center(
@@ -129,13 +131,13 @@ class SettingsController extends GetxController {
                         // database settings
                         Row(
                           children: [
-                            Icon(FluentIcons.database_48_regular),
-                            SizedBox(
+                            const Icon(FluentIcons.database_48_regular),
+                            const SizedBox(
                               width: 5,
                             ),
                             Text(
                               l10n.databaseTitle,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 18,
                                 letterSpacing: 1.2,
                               ),
@@ -309,13 +311,13 @@ class SettingsController extends GetxController {
                         const Divider(),
                         Row(
                           children: [
-                            Icon(FluentIcons.chart_multiple_20_regular),
-                            SizedBox(
+                            const Icon(FluentIcons.chart_multiple_20_regular),
+                            const SizedBox(
                               width: 5,
                             ),
                             Text(
                               l10n.monthlyChargeTitle,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 18,
                                 letterSpacing: 1.2,
                               ),

@@ -3,6 +3,7 @@ import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/models/statistic/accounting_data_source.dart';
 import 'package:fatah_workshop/models/statistic/statics_controller.dart';
 import 'package:fatah_workshop/views/components/statistic/accounting_entry_dialog.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -172,7 +173,7 @@ class _AccountingSearchFieldState extends State<AccountingSearchField> {
         controller: _textController,
         decoration: InputDecoration(
           labelText: l10n.searchEntries,
-          prefixIcon: Icon(Icons.search),
+          prefixIcon: const Icon(Icons.search),
           isDense: true,
         ),
         onChanged: widget.controller.setAccountingSearchQuery,

@@ -4,6 +4,7 @@ import 'package:fatah_workshop/controllers/locale/locale_controller.dart';
 import 'package:fatah_workshop/controllers/theme/theme_controller.dart';
 import 'package:fatah_workshop/l10n/app_localizations.dart';
 import 'package:fatah_workshop/views/components/common/navigation_bar.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,8 +29,10 @@ void main() {
       supportedLocales: const <Locale>[Locale('ar')],
       localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
         AppLocalizations.delegate,
+// ignore: deprecated_member_use
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
+// ignore: deprecated_member_use
         GlobalCupertinoLocalizations.delegate,
       ],
       home: Scaffold(body: NavBar(sharedPref: prefs)),
