@@ -1,9 +1,16 @@
 // language: Dart, file: lib/models/common/database_schema.dart, target: Flutter desktop
-// *Every step is additive and idempotent so an old database can be upgraded in place.*
+// *Schema shape is additive; version-keyed data migrations stay dormant in v2.*
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 const String accountingTableName = 'accounting_entry';
 const int workshopSchemaVersion = 2;
+
+typedef WorkshopMigrationStep = Future<void> Function(Database db);
+
+/// Steps are keyed by the schema version they produce. v2 needs no data rewrite,
+/// so the registry is empty; add a step here only with a version bump.
+const Map<int, List<WorkshopMigrationStep>> workshopMigrationSteps =
+    <int, List<WorkshopMigrationStep>>{};
 
 const Map<String, String> repairUpgradeColumns = <String, String>{
   'remark': 'TEXT',
@@ -60,8 +67,21 @@ Future<void> migrateWorkshopSchema(
   Database db, {
   required int fromVersion,
   required int toVersion,
+  Map<int, List<WorkshopMigrationStep>>? steps,
 }) async {
-  if (fromVersion > toVersion) return;
+  if (fromVersion >= toVersion) return;
+
+  final Map<int, List<WorkshopMigrationStep>> registry =
+      steps ?? workshopMigrationSteps;
+  for (int targetVersion = fromVersion + 1;
+      targetVersion <= toVersion;
+      targetVersion++) {
+    for (final WorkshopMigrationStep step in registry[targetVersion] ??
+        const <WorkshopMigrationStep>[]) {
+      await step(db);
+    }
+  }
+
   await ensureWorkshopSchema(db);
 }
 

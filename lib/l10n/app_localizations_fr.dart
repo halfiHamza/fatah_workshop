@@ -51,6 +51,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get emptyDatabaseFile => 'Fichier de base de données vide';
 
   @override
+  String get createDatabaseName => 'Année de la nouvelle base';
+
+  @override
+  String get createDatabase => 'Créer une nouvelle base de données';
+
+  @override
+  String get invalidDatabaseYear => 'Saisissez une année à 4 chiffres';
+
+  @override
+  String get databaseAlreadyExists => 'La base de données existe déjà';
+
+  @override
+  String get databaseCreated => 'Base de données créée';
+
+  @override
   String get monthlyChargeTitle => 'CHARGE MENSUELLE';
 
   @override

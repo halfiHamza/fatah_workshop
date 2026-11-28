@@ -51,6 +51,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyDatabaseFile => 'Empty database file';
 
   @override
+  String get createDatabaseName => 'New database year';
+
+  @override
+  String get createDatabase => 'Create new database';
+
+  @override
+  String get invalidDatabaseYear => 'Enter a 4-digit year';
+
+  @override
+  String get databaseAlreadyExists => 'Database already exists';
+
+  @override
+  String get databaseCreated => 'Database created';
+
+  @override
   String get monthlyChargeTitle => 'MONTHLY CHARGE';
 
   @override

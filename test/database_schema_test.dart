@@ -102,6 +102,36 @@ void main() {
     await db.close();
   });
 
+  test('current release registers no data migration steps', () {
+    expect(workshopMigrationSteps, isEmpty);
+  });
+
+  test('migration runner executes registered steps in version order', () async {
+    final db = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    final order = <int>[];
+
+    await migrateWorkshopSchema(
+      db,
+      fromVersion: 0,
+      toVersion: workshopSchemaVersion,
+      steps: <int, List<WorkshopMigrationStep>>{
+        1: [
+          (_) async {
+            order.add(1);
+          },
+        ],
+        2: [
+          (_) async {
+            order.add(2);
+          },
+        ],
+      },
+    );
+
+    expect(order, <int>[1, 2]);
+    await db.close();
+  });
+
   test('old database file upgrades through the open path', () async {
     final dbPath = '${Directory.systemTemp.path}${Platform.pathSeparator}'
         'workshop_old_${DateTime.now().microsecondsSinceEpoch}.db';

@@ -8,6 +8,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -21,15 +22,13 @@ class SettingsController extends GetxController {
   late RxBool chargeValidate = true.obs;
   late RxBool changed = false.obs;
   late RxBool empty = false.obs;
+  late RxString databaseFeedback = ''.obs;
   final chargeController = TextEditingController();
   final databaseName = TextEditingController();
   SqlDb database = SqlDb();
   final LocaleController localeController = Get.find<LocaleController>();
 
   String get changeMsg => l10n.restartNotice;
-
-  String? get userHome =>
-      Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'];
 
   chargeAmount({int value = 0}) async {
     final SharedPreferences sharedPref = await SharedPreferences.getInstance();
@@ -50,7 +49,7 @@ class SettingsController extends GetxController {
         ? dbPref.toString()
         : '${DateTime.now().year.toString()}.db';
     dbFiles.clear();
-    Directory dbDir = Directory("$userHome\\workshop databases");
+    Directory dbDir = Directory(SqlDb.databasesPath);
     if (!dbDir.existsSync()) {
       dropDownValue.value = -1;
       selectedFile.value = databaseName;
@@ -67,6 +66,35 @@ class SettingsController extends GetxController {
     selectedFile.value = dbFiles.isNotEmpty ? dbFiles[index] : databaseName;
   }
 
+  Future<DatabaseCreationResult> createDatabase(String input) async {
+    final DatabaseCreationResult result = await SqlDb.createNewDatabase(input);
+    switch (result) {
+      case DatabaseCreationResult.invalidName:
+        databaseFeedback.value = l10n.invalidDatabaseYear;
+        break;
+      case DatabaseCreationResult.exists:
+        databaseFeedback.value = l10n.databaseAlreadyExists;
+        break;
+      case DatabaseCreationResult.created:
+        final String fileName = '${SqlDb.normalizeDatabaseName(input)}.db';
+        final SharedPreferences sharedPref =
+            await SharedPreferences.getInstance();
+        await sharedPref.setString('_databaseName', fileName);
+        await SqlDb.reset();
+        await databaseFiles();
+        final int index = dbFiles.indexOf(fileName);
+        if (index >= 0) {
+          dropDownValue.value = index;
+          selectedFile.value = fileName;
+        }
+        databaseName.clear();
+        changed.value = true;
+        databaseFeedback.value = l10n.databaseCreated;
+        break;
+    }
+    return result;
+  }
+
   settingsDialog({required BuildContext context}) async {
     DbRestore dbRestore = Get.put(DbRestore());
     showGeneralDialog(
@@ -80,7 +108,7 @@ class SettingsController extends GetxController {
         return Obx(() => Center(
               child: SizedBox(
                 width: 600,
-                height: 560,
+                height: 700,
                 child: Scaffold(
                   body: Padding(
                     padding: const EdgeInsets.all(28.0),
@@ -145,60 +173,74 @@ class SettingsController extends GetxController {
                           ],
                         ),
                         const Divider(),
-                        // Row(
-                        //   children: [
-                        //     SizedBox(
-                        //       width: 200,
-                        //       child: TextField(
-                        //         controller: databaseName,
-                        //         keyboardType: TextInputType.number,
-                        //         textAlign: TextAlign.center,
-                        //         style: const TextStyle(
-                        //             fontSize: 18.0,
-                        //             fontWeight: FontWeight.bold),
-                        //         decoration: const InputDecoration(
-                        //           border: OutlineInputBorder(
-                        //               borderSide: BorderSide(width: 0.5)),
-                        //           // errorText: "Must be numbers only",
-                        //           label: Text(
-                        //             "Create new database",
-                        //             style: TextStyle(
-                        //                 fontSize: 16.0,
-                        //                 fontWeight: FontWeight.w600),
-                        //             textAlign: TextAlign.center,
-                        //           ),
-                        //         ),
-                        //       ),
-                        //     ),
-                        //     const SizedBox(
-                        //       width: 8,
-                        //     ),
-                        //     IconButton(
-                        //         onPressed: () async {
-                        //           final SharedPreferences sharedPref =
-                        //               await SharedPreferences.getInstance();
-                        //           sharedPref.setString('_databaseName',
-                        //               "${databaseName.text}.db");
-                        //           changed.value = true;
-                        //         },
-                        //         icon: const Icon(
-                        //           FluentIcons.checkbox_arrow_right_24_regular,
-                        //           size: 28,
-                        //           color: Colors.green,
-                        //         ))
-                        //   ],
-                        // ),
-                        // const Divider(),
+                        Row(
+                          children: [
+                            SizedBox(
+                              width: 200,
+                              child: TextField(
+                                controller: databaseName,
+                                keyboardType: TextInputType.number,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                ],
+                                maxLength: 4,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                    fontSize: 18.0,
+                                    fontWeight: FontWeight.bold),
+                                decoration: InputDecoration(
+                                  border: const OutlineInputBorder(
+                                      borderSide: BorderSide(width: 0.5)),
+                                  label: Text(
+                                    l10n.createDatabaseName,
+                                    style: const TextStyle(
+                                        fontSize: 16.0,
+                                        fontWeight: FontWeight.w600),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            IconButton(
+                              onPressed: () => createDatabase(databaseName.text),
+                              tooltip: l10n.createDatabase,
+                              icon: const Icon(
+                                FluentIcons.checkbox_arrow_right_24_regular,
+                                size: 28,
+                                color: Colors.green,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Obx(() => databaseFeedback.value.isEmpty
+                            ? const SizedBox()
+                            : Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Text(
+                                  databaseFeedback.value,
+                                  style: TextStyle(
+                                      color: Get.isDarkMode
+                                          ? Colors.grey
+                                          : Colors.green[800]),
+                                ),
+                              )),
+                        const Divider(),
                         SizedBox(
-                          height: 100,
+                          height: 150,
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
                                 children: [
-                                  Text(l10n.databaseFileLabel,
-                                      style: const TextStyle(fontSize: 14)),
+                                  Flexible(
+                                    child: Text(
+                                      l10n.databaseFileLabel,
+                                      style: const TextStyle(fontSize: 14),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
                                   const SizedBox(
                                     width: 10,
                                   ),
@@ -244,17 +286,20 @@ class SettingsController extends GetxController {
                                   const SizedBox(
                                     width: 20,
                                   ),
-                                  changed.value
-                                      ? Text(
-                                          changeMsg,
-                                          style: TextStyle(
-                                              color: Get.isDarkMode
-                                                  ? Colors.grey
-                                                  : Colors.grey[800]),
-                                        )
-                                      : const SizedBox()
                                 ],
                               ),
+                              Obx(() => changed.value
+                                  ? Padding(
+                                      padding: const EdgeInsets.only(top: 6),
+                                      child: Text(
+                                        changeMsg,
+                                        style: TextStyle(
+                                            color: Get.isDarkMode
+                                                ? Colors.grey
+                                                : Colors.grey[800]),
+                                      ),
+                                    )
+                                  : const SizedBox()),
                               Row(
                                 children: [
                                   Text(l10n.restoreDatabaseLabel),

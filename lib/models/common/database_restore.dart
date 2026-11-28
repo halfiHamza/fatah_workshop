@@ -1,7 +1,7 @@
 // language: Dart, file: lib/models/common/database_restore.dart, target: Flutter desktop
-import 'dart:io';
 import 'dart:isolate';
 
+import 'package:fatah_workshop/models/common/database.dart' show SqlDb;
 import 'package:fatah_workshop/models/common/database_schema.dart'
     show accountingTableName, ensureWorkshopSchema, tableColumns;
 import 'package:get/get.dart';
@@ -81,9 +81,7 @@ class DbRestore {
 
   static void restore(List<dynamic> args) async {
     final sendPort = args[0] as SendPort;
-    final String? userHome =
-        Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'];
-    databaseFactory.setDatabasesPath('$userHome/workshop databases/');
+    databaseFactory.setDatabasesPath(SqlDb.databasesPath);
 
     final repairRows = args[1] as List<Map<String, Object?>>;
     final accountingRows = args[2] as List<Map<String, Object?>>;

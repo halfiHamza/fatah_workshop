@@ -51,6 +51,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get emptyDatabaseFile => 'ملف قاعدة البيانات فارغ';
 
   @override
+  String get createDatabaseName => 'سنة قاعدة البيانات الجديدة';
+
+  @override
+  String get createDatabase => 'إنشاء قاعدة بيانات جديدة';
+
+  @override
+  String get invalidDatabaseYear => 'أدخل سنة من 4 أرقام';
+
+  @override
+  String get databaseAlreadyExists => 'قاعدة البيانات موجودة بالفعل';
+
+  @override
+  String get databaseCreated => 'تم إنشاء قاعدة البيانات';
+
+  @override
   String get monthlyChargeTitle => 'الرسوم الشهرية';
 
   @override

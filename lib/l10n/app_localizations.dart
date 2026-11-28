@@ -184,6 +184,36 @@ abstract class AppLocalizations {
   /// **'Empty database file'**
   String get emptyDatabaseFile;
 
+  /// No description provided for @createDatabaseName.
+  ///
+  /// In en, this message translates to:
+  /// **'New database year'**
+  String get createDatabaseName;
+
+  /// No description provided for @createDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new database'**
+  String get createDatabase;
+
+  /// No description provided for @invalidDatabaseYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 4-digit year'**
+  String get invalidDatabaseYear;
+
+  /// No description provided for @databaseAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'Database already exists'**
+  String get databaseAlreadyExists;
+
+  /// No description provided for @databaseCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Database created'**
+  String get databaseCreated;
+
   /// No description provided for @monthlyChargeTitle.
   ///
   /// In en, this message translates to:

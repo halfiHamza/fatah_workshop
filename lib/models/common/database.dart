@@ -7,9 +7,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+enum DatabaseCreationResult { created, exists, invalidName }
+
 class SqlDb {
   static Database? _db;
   static String? _dbName;
+
+  /// Test seam: both creation and the settings dropdown resolve their files here.
+  static String? databasesPathOverride;
+
+  static String get databasesPath {
+    final override = databasesPathOverride;
+    if (override != null && override.isNotEmpty) return override;
+    final home = Platform.environment['HOME'] ??
+        Platform.environment['USERPROFILE'] ??
+        '.';
+    return '$home/workshop databases';
+  }
 
   Future<Database?> get db async {
     if (_db == null) {
@@ -37,7 +51,7 @@ class SqlDb {
     sqfliteFfiInit();
     String? myDbName = await dbName;
     var databaseFactory = databaseFactoryFfi;
-    final dbDir = Directory('$userHome/workshop databases');
+    final dbDir = Directory(databasesPath);
     if (!await dbDir.exists()) {
       await dbDir.create(recursive: true);
     }
@@ -57,6 +71,52 @@ class SqlDb {
         ));
     await ensureWorkshopSchema(localdb);
     return localdb;
+  }
+
+  static String normalizeDatabaseName(String input) {
+    final String trimmed = input.trim();
+    return trimmed.endsWith('.db')
+        ? trimmed.substring(0, trimmed.length - 3)
+        : trimmed;
+  }
+
+  /// Creates an empty, fully migrated database without touching the active one.
+  static Future<DatabaseCreationResult> createNewDatabase(String input) async {
+    final String name = normalizeDatabaseName(input);
+    if (!RegExp(r'^\d{4}$').hasMatch(name)) {
+      return DatabaseCreationResult.invalidName;
+    }
+
+    final Directory dbDir = Directory(databasesPath);
+    if (!await dbDir.exists()) {
+      await dbDir.create(recursive: true);
+    }
+    final String fileName = '$name.db';
+    final String path = '${dbDir.path}${Platform.pathSeparator}$fileName';
+    if (await File(path).exists()) {
+      return DatabaseCreationResult.exists;
+    }
+
+    sqfliteFfiInit();
+    final Database db = await databaseFactoryFfi.openDatabase(
+      path,
+      options: OpenDatabaseOptions(
+        singleInstance: false,
+        version: workshopSchemaVersion,
+        onCreate: (db, _) => ensureWorkshopSchema(db),
+        onUpgrade: (db, oldVersion, newVersion) => migrateWorkshopSchema(
+          db,
+          fromVersion: oldVersion,
+          toVersion: newVersion,
+        ),
+      ),
+    );
+    try {
+      await ensureWorkshopSchema(db);
+    } finally {
+      await db.close();
+    }
+    return DatabaseCreationResult.created;
   }
 
   static Future<void> reset() async {
