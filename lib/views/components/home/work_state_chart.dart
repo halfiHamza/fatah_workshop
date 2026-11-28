@@ -42,7 +42,7 @@ class _LineChartState extends State<WorkLineChart> {
               height: 200,
               child: AspectRatio(
                 aspectRatio: 4,
-                child: Obx(() => workStateController.initialized
+                child: Obx(() => workStateController.dataReady.value
                     ? LineChart(LineChartData(
                     maxX: 12,
                     minX: 1,
@@ -96,7 +96,7 @@ class _LineChartState extends State<WorkLineChart> {
                           ),
                         ),
                       )
-                    ]))
+                    ]), duration: Duration.zero)
                     : const SizedBox()),
               )),
         ]),

@@ -18,7 +18,7 @@ class SearchInput extends StatelessWidget {
         child: SearchBar(
           controller: dataController.searchController,
           onChanged: (text) {
-            dataController.getData(search: text);
+            dataController.setSearch(text);
           },
           leading: const Icon(FluentIcons.search_28_filled),
           trailing: [IconButton(

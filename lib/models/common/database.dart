@@ -69,7 +69,8 @@ class SqlDb {
                 toVersion: newVersion,
               ),
         ));
-    await ensureWorkshopSchema(localdb);
+    // onConfigure/onCreate already guarantee the schema; a third pass here only
+    // repeats seven PRAGMA table_info calls on every cold open.
     return localdb;
   }
 

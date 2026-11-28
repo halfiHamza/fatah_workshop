@@ -27,7 +27,7 @@ class _LevelPieChartState extends State<LevelPieChart> {
       height: 200,
       child: Row(
         children: [
-          Obx(() => levelChartController.initialized
+          Obx(() => levelChartController.dataReady.value
               ? AspectRatio(
                   aspectRatio: 1,
                   child: PieChart(
@@ -98,6 +98,7 @@ class _LevelPieChartState extends State<LevelPieChart> {
                                   ),
                                 )
                               ]),
+                    duration: Duration.zero,
                   ),
                 )
               : const SizedBox()),

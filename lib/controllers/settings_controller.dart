@@ -13,9 +13,6 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingsController extends GetxController {
-  SettingsController() {
-    databaseFiles();
-  }
   late RxList dbFiles = [].obs;
   late RxString selectedFile = "".obs;
   late RxInt dropDownValue = 0.obs;

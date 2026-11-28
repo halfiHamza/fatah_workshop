@@ -71,7 +71,6 @@ class NavBar extends StatelessWidget {
                       const BoxConstraints.tightFor(width: 40, height: 40),
                   onPressed: () {
                     settingsController.settingsDialog(context: context);
-                    settingsController.databaseFiles();
                   },
                   icon: const Icon(FluentIcons.settings_20_regular),
                 ),

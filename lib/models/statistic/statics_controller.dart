@@ -1122,7 +1122,23 @@ class StaticsController extends GetxController {
   }
 }
 
+bool _statisticsDirty = false;
+
+/// Mark statistics stale after a repair or accounting mutation.
+/// Refreshes immediately only when the statistics controller is already alive.
 void refreshStatisticsIfRegistered() {
+  _statisticsDirty = true;
+  if (Get.isRegistered<StaticsController>()) {
+    Get.find<StaticsController>().refresh();
+  }
+}
+
+/// Consume the stale flag when the statistics view is opened.
+/// A freshly created controller runs refresh() from onInit, so this avoids a
+/// duplicate set of queries on first visit.
+void refreshStatisticsIfNeeded() {
+  if (!_statisticsDirty) return;
+  _statisticsDirty = false;
   if (Get.isRegistered<StaticsController>()) {
     Get.find<StaticsController>().refresh();
   }

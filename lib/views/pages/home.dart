@@ -1,3 +1,5 @@
+// language: Dart, file: lib/views/pages/home.dart, target: Flutter desktop
+// *Only the filter chip row observes level flags; a flag flip no longer rebuilds the form and charts.*
 import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/models/home/home_list_view_controller.dart';
 // ignore: deprecated_member_use
@@ -22,33 +24,42 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final DataController dataController = Get.put(DataController());
 
-    @override
+  void _toggleLevel(int level, RxBool flag) {
+    flag.value = !flag.value;
+    if (flag.value) {
+      if (!dataController.levels.contains(level)) {
+        dataController.levels.add(level);
+      }
+    } else {
+      dataController.levels.remove(level);
+    }
+    dataController.getData();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Obx(() => Column(children: [
-        Expanded(
-          child: Row(
-            children: [
-              InputForm(
-                sharedPref: widget.sharedPref,
-              ),
-              Expanded(
+      body: Column(
+        children: <Widget>[
+          Expanded(
+            child: Row(
+              children: <Widget>[
+                InputForm(sharedPref: widget.sharedPref),
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                    children: <Widget>[
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SearchInput(),
-                        ],
+                        children: <Widget>[SearchInput()],
                       ),
                       const Row(
-                        children: [
+                        children: <Widget>[
                           Expanded(
                             child: SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               child: Row(
-                                children: [
+                                children: <Widget>[
                                   LevelPieChart(),
                                   WorkLineChart(),
                                 ],
@@ -57,81 +68,51 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ],
                       ),
-                      Padding(
-                        padding:
-                        const EdgeInsets.symmetric(vertical: 20, horizontal: 25),
-                        child: Row(
-                          children: [
-                            FilterChip(
-                              label: Text(l10n.filterHard),
-                              onSelected: (value) {
-                                setState(() {
-                                  dataController.hard.value =
-                                  !dataController.hard.value;
-                                  if (dataController.hard.value) {
-                                    dataController.levels.isNotEmpty
-                                        ? dataController.levels.insert(2, 2)
-                                        : dataController.levels.add(2);
-                                  } else {
-                                    dataController.levels.remove(2);
-                                  }
-                                  dataController.getData();
-                                });
-                              },
-                              selected: dataController.hard.value,
-                            ),
-                            const SizedBox(
-                              width: 20,
-                            ),
-                            FilterChip(
-                              label: Text(l10n.filterMedium),
-                              onSelected: (value) {
-                                setState(() {
-                                  dataController.medium.value =
-                                  !dataController.medium.value;
-                                  if (dataController.medium.value) {
-                                    dataController.levels.isNotEmpty
-                                        ? dataController.levels.insert(1, 1)
-                                        : dataController.levels.add(1);
-                                  } else {
-                                    dataController.levels.remove(1);
-                                  }
-                                  dataController.getData();
-                                });
-                              },
-                              selected: dataController.medium.value,
-                            ),
-                            const SizedBox(
-                              width: 20,
-                            ),
-                            FilterChip(
-                              label: Text(l10n.filterNormal),
-                              onSelected: (value) {
-                                setState(() {
-                                  dataController.normal.value =
-                                  !dataController.normal.value;
-                                  if (dataController.normal.value) {
-                                    dataController.levels.isNotEmpty
-                                        ? dataController.levels.insert(0, 0)
-                                        : dataController.levels.add(0);
-                                  } else {
-                                    dataController.levels.remove(0);
-                                  }
-                                  dataController.getData();
-                                });
-                              },
-                              selected: dataController.normal.value,
-                            ),
-                          ],
+                      Obx(
+                        () => Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 20,
+                            horizontal: 25,
+                          ),
+                          child: Row(
+                            children: <Widget>[
+                              FilterChip(
+                                label: Text(l10n.filterHard),
+                                selected: dataController.hard.value,
+                                onSelected: (_) =>
+                                    _toggleLevel(2, dataController.hard),
+                              ),
+                              const SizedBox(width: 20),
+                              FilterChip(
+                                label: Text(l10n.filterMedium),
+                                selected: dataController.medium.value,
+                                onSelected: (_) =>
+                                    _toggleLevel(1, dataController.medium),
+                              ),
+                              const SizedBox(width: 20),
+                              FilterChip(
+                                label: Text(l10n.filterNormal),
+                                selected: dataController.normal.value,
+                                onSelected: (_) =>
+                                    _toggleLevel(0, dataController.normal),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      Expanded(child: GetBuilder<DataController>(builder: (_)=>const DataGridView()))
+                      Expanded(
+                        child: GetBuilder<DataController>(
+                          builder: (_) => const DataGridView(),
+                        ),
+                      ),
                     ],
-                  )),
-            ],
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ])),
+        ],
+      ),
     );
   }
 }

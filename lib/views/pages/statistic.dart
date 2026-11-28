@@ -25,9 +25,9 @@ class _StatisticPageState extends State<StatisticPage> {
 
   @override
   void initState() {
-    staticsController = Get.put(
-      StaticsController(sharedPref: widget.sharedPref),
-    );
+    staticsController = Get.isRegistered<StaticsController>()
+        ? Get.find<StaticsController>()
+        : Get.put(StaticsController(sharedPref: widget.sharedPref));
     super.initState();
   }
 

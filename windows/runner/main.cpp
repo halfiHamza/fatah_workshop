@@ -7,6 +7,7 @@
 #include "flutter_window.h"
 #include "utils.h"
 
+// Remove the native Windows caption; CustomTitleBar is the only titlebar.
 auto bdw = bitsdojo_window_configure(BDW_CUSTOM_FRAME | BDW_HIDE_ON_STARTUP);
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,

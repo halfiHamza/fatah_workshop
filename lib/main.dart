@@ -4,6 +4,7 @@ import 'package:fatah_workshop/controllers/theme/theme_controller.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:fatah_workshop/l10n/app_localizations.dart';
+import 'package:fatah_workshop/models/statistic/statics_controller.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 // import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
@@ -24,6 +25,11 @@ void main() async {
     await sharedPref.setString('theme', themePref);
   }
   themeController.themeMode.value = themePref;
+  // Statistics queries start only when the statistics page is first opened.
+  Get.lazyPut<StaticsController>(
+    () => StaticsController(sharedPref: sharedPref),
+    fenix: true,
+  );
   // debugPaintLayerBordersEnabled = true;
   runApp(GetMaterialApp(
     debugShowCheckedModeBanner: false,
