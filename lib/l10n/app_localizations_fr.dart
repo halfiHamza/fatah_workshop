@@ -331,6 +331,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get clearFilters => 'EFFACER LES FILTRES';
 
   @override
+  String get fromDate => 'DATE DE DÉBUT';
+
+  @override
+  String get toDate => 'DATE DE FIN';
+
+  @override
+  String get clearDateRange => 'Effacer la plage de dates';
+
+  @override
   String get searchEntries => 'Rechercher des entrées';
 
   @override

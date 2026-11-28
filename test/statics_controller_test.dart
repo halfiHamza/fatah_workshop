@@ -21,13 +21,38 @@ class FakeStatisticSource implements StatisticDataSource {
     required String query,
     List<Object?>? args,
   }) async {
-    final year = args?.isNotEmpty == true ? args!.first?.toString() : null;
-    final scoped = year == null
-        ? rows
-        : rows
-            .where((row) => row['day']?.toString().startsWith(year) ?? false)
-            .toList();
+    final hasLower = query.contains('day >= ?');
+    final hasUpper = query.contains('day <= ?');
+    final lowerIndex = hasLower ? 0 : -1;
+    final upperIndex = hasUpper ? (hasLower ? 1 : 0) : -1;
+    final lower = lowerIndex >= 0 && lowerIndex < (args?.length ?? 0)
+        ? args![lowerIndex]?.toString()
+        : null;
+    final upper = upperIndex >= 0 && upperIndex < (args?.length ?? 0)
+        ? args![upperIndex]?.toString()
+        : null;
+    final year = !hasLower && !hasUpper && args?.isNotEmpty == true
+        ? args!.first?.toString()
+        : null;
+    final scoped = hasLower || hasUpper
+        ? rows.where((row) {
+            final day = row['day']?.toString() ?? '';
+            if (lower != null && day.compareTo(lower) < 0) return false;
+            if (upper != null && day.compareTo(upper) > 0) return false;
+            return true;
+          }).toList()
+        : year == null
+            ? rows
+            : rows
+                .where(
+                  (row) => row['day']?.toString().startsWith(year) ?? false,
+                )
+                .toList();
 
+    if (query.startsWith(
+        'SELECT day, CAST(price AS REAL) AS price FROM repair')) {
+      return scoped;
+    }
     if (query.contains('GROUP BY day')) {
       return scoped;
     }
@@ -115,13 +140,29 @@ class FakeAccountingDataSource implements AccountingDataSource {
     required String query,
     List<Object?>? args,
   }) async {
-    final year = args?.isNotEmpty == true ? args!.first?.toString() : null;
+    final hasLower = query.contains('day >= ?');
+    final hasUpper = query.contains('day <= ?');
+    final lowerIndex = hasLower ? 0 : -1;
+    final upperIndex = hasUpper ? (hasLower ? 1 : 0) : -1;
+    final lower = lowerIndex >= 0 && lowerIndex < (args?.length ?? 0)
+        ? args![lowerIndex]?.toString()
+        : null;
+    final upper = upperIndex >= 0 && upperIndex < (args?.length ?? 0)
+        ? args![upperIndex]?.toString()
+        : null;
+    final year = !hasLower && !hasUpper && args?.isNotEmpty == true
+        ? args!.first?.toString()
+        : null;
     final rows = _rows
-        .where(
-          (row) =>
-              year == null ||
-              (row['day']?.toString().startsWith(year) ?? false),
-        )
+        .where((row) {
+          final day = row['day']?.toString() ?? '';
+          if (hasLower || hasUpper) {
+            if (lower != null && day.compareTo(lower) < 0) return false;
+            if (upper != null && day.compareTo(upper) > 0) return false;
+            return true;
+          }
+          return year == null || day.startsWith(year);
+        })
         .map((row) => Map<String, Object?>.from(row))
         .toList();
     rows.sort((a, b) => b['day'].toString().compareTo(a['day'].toString()));
@@ -391,6 +432,130 @@ void main() {
     expect(controller.accountingExpenseAmount.value, 200);
   });
 
+  test('accounting date range narrows rows, totals, cards, and periods',
+      () async {
+    final controller = await buildController(
+      [
+        <String, Object?>{'day': '2025-01-05', 'price': 1000, 'item': 'jan'},
+        <String, Object?>{'day': '2025-02-05', 'price': 500, 'item': 'feb'},
+      ],
+      accountingRows: [
+        <String, Object?>{
+          'id': 1,
+          'day': '2025-01-10',
+          'kind': 'expense',
+          'category': 'rent',
+          'amount': 200,
+        },
+        <String, Object?>{
+          'id': 2,
+          'day': '2025-02-12',
+          'kind': 'income',
+          'category': 'sale',
+          'amount': 50,
+        },
+      ],
+    );
+    await controller.refresh();
+
+    expect(controller.accountingRevenueAmount.value, 1500);
+    expect(controller.accountingExpenseAmount.value, 200);
+    expect(controller.accountingIncomeAmount.value, 50);
+    expect(controller.accountingChargeAmount.value, 10000);
+    expect(controller.netAmount.value, -8650);
+
+    await controller.setAccountingDateFrom('2025-01-01');
+    await controller.setAccountingDateTo('2025-01-31');
+
+    expect(controller.accountingRevenueAmount.value, 1000);
+    expect(controller.accountingExpenseAmount.value, 200);
+    expect(controller.accountingIncomeAmount.value, 0);
+    expect(controller.accountingChargeAmount.value, 5000);
+    expect(controller.netAmount.value, -4200);
+    expect(controller.visibleAccountingRows.single['category'], 'rent');
+    expect(controller.accountingCards, hasLength(1));
+    expect(controller.accountingCards.single['revenue'], 1000);
+    expect(
+      controller.profitPeriodRows['daily']!.map((row) => row['day']),
+      unorderedEquals(<String>['2025-01-05', '2025-01-10']),
+    );
+    expect(controller.accountingPeriodLabel.value, contains('→'));
+
+    await controller.setAccountingDateFrom('2025-01-11');
+    expect(controller.visibleAccountingRows, isEmpty);
+    expect(controller.accountingRevenueAmount.value, 0);
+  });
+
+  test('accounting date bounds work one-sided and combine with other filters',
+      () async {
+    final controller = await buildController(
+      [],
+      accountingRows: [
+        <String, Object?>{
+          'id': 1,
+          'day': '2025-01-10',
+          'kind': 'expense',
+          'category': 'parts',
+          'amount': 200,
+        },
+        <String, Object?>{
+          'id': 2,
+          'day': '2025-03-02',
+          'kind': 'income',
+          'category': 'sale',
+          'amount': 50,
+        },
+      ],
+    );
+    await controller.refresh();
+
+    await controller.setAccountingDateFrom('2025-02-01');
+    expect(controller.visibleAccountingRows.single['category'], 'sale');
+
+    await controller.clearAccountingDateRange();
+    expect(controller.visibleAccountingRows, hasLength(2));
+
+    await controller.setAccountingDateTo('2025-02-01');
+    expect(controller.visibleAccountingRows.single['category'], 'parts');
+
+    controller.setAccountingTypeFilter('income');
+    expect(controller.visibleAccountingRows, isEmpty);
+    controller.setAccountingTypeFilter('all');
+
+    await controller.setAccountingDateFrom('2025-01-01');
+    await controller.setAccountingDateTo('2025-12-31');
+    controller.setAccountingSearchQuery('sale');
+    expect(controller.visibleAccountingRows.single['category'], 'sale');
+
+    controller.clearAccountingFilters();
+    expect(controller.accountingDateFrom.value, '2025-01-01');
+    expect(controller.accountingDateTo.value, '2025-12-31');
+    expect(controller.accountingSearchQuery.value, isEmpty);
+    expect(controller.visibleAccountingRows, hasLength(2));
+
+    await controller.clearAccountingDateRange();
+    expect(controller.accountingPeriodLabel.value, '2025');
+  });
+
+  test('accounting date bounds clamp reversed ranges and reject bad input',
+      () async {
+    final controller = await buildController([]);
+    await controller.refresh();
+
+    await controller.setAccountingDateTo('2025-02-01');
+    await controller.setAccountingDateFrom('2025-04-01');
+    expect(controller.accountingDateTo.value, '2025-04-01');
+
+    await controller.setAccountingDateTo('2025-03-01');
+    expect(controller.accountingDateFrom.value, '2025-03-01');
+    expect(controller.accountingDateTo.value, '2025-03-01');
+
+    expect(
+      () => controller.setAccountingDateFrom('10/01/2025'),
+      throwsArgumentError,
+    );
+  });
+
   test('string amounts normalize before accounting aggregation', () async {
     final controller = await buildController(
       [
@@ -480,12 +645,63 @@ void main() {
     expect(find.text('EXTRA INCOME'), findsOneWidget);
     expect(find.text('MONTHLY PROFIT'), findsOneWidget);
     expect(find.text('ADD ENTRY'), findsWidgets);
+    expect(find.text('FROM DATE'), findsOneWidget);
+    expect(find.text('TO DATE'), findsOneWidget);
     expect(find.text('rent'), findsOneWidget);
 
     await tester.tap(find.text('WEEKLY'));
     await tester.pumpAndSettle();
 
     expect(find.text('WEEKLY PROFIT'), findsOneWidget);
+  });
+
+  testWidgets('accounting date buttons drive the picker and controller',
+      (tester) async {
+    final controller = await buildController(
+      [],
+      accountingRows: [
+        <String, Object?>{
+          'id': 1,
+          'day': '2025-01-10',
+          'kind': 'expense',
+          'category': 'rent',
+          'amount': 200,
+        },
+      ],
+    );
+    await controller.refresh();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: SizedBox(
+              width: 1100,
+              child: AccountingDashboard(controller: controller),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'FROM DATE'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('15'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    expect(
+      controller.accountingDateFrom.value,
+      matches(RegExp(r'^\d{4}-\d{2}-15$')),
+    );
+    expect(controller.visibleAccountingRows, isEmpty);
+
+    await tester.tap(find.byTooltip('Clear date range'));
+    await tester.pumpAndSettle();
+    expect(controller.accountingDateFrom.value, isEmpty);
+    expect(controller.visibleAccountingRows, hasLength(1));
   });
 
   test('add and delete accounting entries refresh totals', () async {

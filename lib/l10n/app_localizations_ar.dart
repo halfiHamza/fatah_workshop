@@ -329,6 +329,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get clearFilters => 'مسح عوامل التصفية';
 
   @override
+  String get fromDate => 'من تاريخ';
+
+  @override
+  String get toDate => 'إلى تاريخ';
+
+  @override
+  String get clearDateRange => 'مسح نطاق التاريخ';
+
+  @override
   String get searchEntries => 'البحث في الإدخالات';
 
   @override

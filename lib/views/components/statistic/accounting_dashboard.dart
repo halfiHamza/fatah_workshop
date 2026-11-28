@@ -40,6 +40,8 @@ class AccountingDashboard extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: 8),
+        AccountingDateRangeField(controller: controller),
         const SizedBox(height: 12),
         Obx(() {
           final error = controller.accountingErrorMessage.value;

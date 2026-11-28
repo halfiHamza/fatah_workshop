@@ -328,6 +328,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearFilters => 'CLEAR FILTERS';
 
   @override
+  String get fromDate => 'FROM DATE';
+
+  @override
+  String get toDate => 'TO DATE';
+
+  @override
+  String get clearDateRange => 'Clear date range';
+
+  @override
   String get searchEntries => 'Search entries';
 
   @override

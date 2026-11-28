@@ -100,10 +100,12 @@ class StaticsController extends GetxController {
 
   final RxList<AccountingRow> accountingRows = <AccountingRow>[].obs;
   final RxList<StatisticRow> accountingCards = <StatisticRow>[].obs;
+  final RxList<StatisticRow> accountingRevenueRows = <StatisticRow>[].obs;
   final RxMap<String, List<StatisticRow>> profitPeriodRows =
       <String, List<StatisticRow>>{}.obs;
   final RxString selectedProfitPeriod = 'monthly'.obs;
   final RxString selectedProfitKey = ''.obs;
+  final RxDouble accountingRevenueAmount = 0.0.obs;
   final RxDouble accountingIncomeAmount = 0.0.obs;
   final RxDouble accountingExpenseAmount = 0.0.obs;
   final RxDouble accountingChargeAmount = 0.0.obs;
@@ -117,9 +119,12 @@ class StaticsController extends GetxController {
   final RxString accountingSearchQuery = ''.obs;
   final RxBool accountingGroupByDay = true.obs;
   final RxString accountingSortOrder = 'desc'.obs;
+  final RxString accountingDateFrom = ''.obs;
+  final RxString accountingDateTo = ''.obs;
   final RxSet<String> collapsedAccountingDays = <String>{}.obs;
 
   Future<void>? _refreshFuture;
+  Future<void> _accountingReloadQueue = Future.value();
   final Map<String, Future<void>> _detailRequests = <String, Future<void>>{};
 
   final RxString accountingPeriodLabel = l10n.allYears.obs;
@@ -184,7 +189,7 @@ class StaticsController extends GetxController {
     final String? year = activeYear;
     totalLabel.value =
         year == null ? l10n.totalInDatabase : l10n.totalOfYear(year);
-    accountingPeriodLabel.value = year ?? l10n.allYears;
+    _updateAccountingPeriodLabel();
   }
 
   Future<void> _loadCharge() async {
@@ -203,6 +208,60 @@ class StaticsController extends GetxController {
 
   List<Object?> get _whereArgs =>
       activeYear == null ? const <Object?>[] : <Object?>[activeYear];
+
+  bool get hasAccountingDateRange =>
+      accountingDateFrom.value.isNotEmpty || accountingDateTo.value.isNotEmpty;
+
+  String get _accountingPeriodClause {
+    if (!hasAccountingDateRange) return _whereClause;
+    final conditions = <String>['day IS NOT NULL'];
+    if (accountingDateFrom.value.isNotEmpty) conditions.add('day >= ?');
+    if (accountingDateTo.value.isNotEmpty) conditions.add('day <= ?');
+    return 'WHERE ${conditions.join(' AND ')}';
+  }
+
+  List<Object?> get _accountingPeriodArgs {
+    if (!hasAccountingDateRange) return _whereArgs;
+    final args = <Object?>[];
+    if (accountingDateFrom.value.isNotEmpty) args.add(accountingDateFrom.value);
+    if (accountingDateTo.value.isNotEmpty) args.add(accountingDateTo.value);
+    return args;
+  }
+
+  void _updateAccountingPeriodLabel() {
+    if (!hasAccountingDateRange) {
+      accountingPeriodLabel.value = activeYear ?? l10n.allYears;
+      return;
+    }
+    final from = accountingDateFrom.value;
+    final to = accountingDateTo.value;
+    accountingPeriodLabel.value = switch ((from.isEmpty, to.isEmpty)) {
+      (true, false) => '… → $to',
+      (false, true) => '$from → …',
+      _ => '$from → $to',
+    };
+  }
+
+  Future<void> _queueAccountingReload() {
+    _updateAccountingPeriodLabel();
+    final next = _accountingReloadQueue.then((_) => getAccounting());
+    _accountingReloadQueue = next.catchError((_) {});
+    return next;
+  }
+
+  String _accountingMonthKey(int month) {
+    final padded = month.toString().padLeft(2, '0');
+    String? year;
+    if (hasAccountingDateRange) {
+      final bound = accountingDateFrom.value.isNotEmpty
+          ? accountingDateFrom.value
+          : accountingDateTo.value;
+      year = bound.substring(0, 4);
+    } else {
+      year = activeYear;
+    }
+    return year == null ? month.toString() : '$year-$padded';
+  }
 
   Future<void> getDaily() async {
     final rows = await _source.executeQuery(
@@ -306,21 +365,30 @@ class StaticsController extends GetxController {
     accountingErrorMessage.value = '';
 
     try {
+      final revenueRows = await _source.executeQuery(
+        query: 'SELECT day, CAST(price AS REAL) AS price '
+            'FROM repair $_accountingPeriodClause '
+            'ORDER BY day DESC',
+        args: _accountingPeriodArgs,
+      );
       final rows = await _accountingSource.query(
         query:
             'SELECT id, day, kind, category, description, amount, created_at '
-            'FROM accounting_entry $_whereClause '
+            'FROM accounting_entry $_accountingPeriodClause '
             'ORDER BY day DESC, id DESC',
-        args: _whereArgs,
+        args: _accountingPeriodArgs,
       );
 
+      accountingRevenueRows.value = revenueRows;
       accountingRows.value = normalizeAccountingRows(rows);
       _buildAccountingCards();
       accountingUpdatedAt.value = DateFormat.Hm().format(DateTime.now());
     } catch (error) {
       accountingRows.clear();
+      accountingRevenueRows.clear();
       accountingCards.clear();
       profitPeriodRows.clear();
+      accountingRevenueAmount.value = 0;
       accountingIncomeAmount.value = 0;
       accountingExpenseAmount.value = 0;
       accountingChargeAmount.value = 0;
@@ -332,42 +400,61 @@ class StaticsController extends GetxController {
   }
 
   void _buildAccountingCards() {
+    final ranged = hasAccountingDateRange;
     final repairByMonth = <int, double>{};
-    for (final row in cardData) {
-      final month = _monthFromMonthKey(row['month_key']);
-      if (month == null) continue;
-      repairByMonth[month] =
-          (repairByMonth[month] ?? 0) + toDouble(row['total']);
-    }
-
+    final repairByMonthKey = <String, double>{};
     final incomeByMonth = <int, double>{};
     final expensesByMonth = <int, double>{};
-    for (final row in accountingRows) {
-      final month = _monthFromDay(row['day']);
-      if (month == null) continue;
-      final amount = toDouble(row['amount']);
-      if (_kindOf(row) == 'income') {
-        incomeByMonth[month] = (incomeByMonth[month] ?? 0) + amount;
-      } else {
-        expensesByMonth[month] = (expensesByMonth[month] ?? 0) + amount;
+    final incomeByMonthKey = <String, double>{};
+    final expensesByMonthKey = <String, double>{};
+
+    void addKeyed(Map<String, double> target, String day, double amount) {
+      if (day.length < 7) return;
+      final key = day.substring(0, 7);
+      if (!RegExp(r'^\d{4}-\d{2}$').hasMatch(key)) return;
+      target[key] = (target[key] ?? 0) + amount;
+    }
+
+    for (final row in accountingRevenueRows) {
+      final day = normalizeDayOrOriginal(row['day']);
+      final amount = toDouble(row['total'] ?? row['price']);
+      final month = _monthFromDay(day);
+      if (month != null) {
+        repairByMonth[month] = (repairByMonth[month] ?? 0) + amount;
       }
+      addKeyed(repairByMonthKey, day, amount);
+    }
+
+    for (final row in accountingRows) {
+      final day = normalizeDayOrOriginal(row['day']);
+      final amount = toDouble(row['amount']);
+      final month = _monthFromDay(day);
+      final income = _kindOf(row) == 'income';
+      if (month != null) {
+        final target = income ? incomeByMonth : expensesByMonth;
+        target[month] = (target[month] ?? 0) + amount;
+      }
+      addKeyed(
+        income ? incomeByMonthKey : expensesByMonthKey,
+        day,
+        amount,
+      );
     }
 
     final cards = <StatisticRow>[];
     var totalCharge = 0.0;
     var totalNet = 0.0;
 
-    for (var month = 1; month <= 12; month++) {
-      final revenue = repairByMonth[month] ?? 0.0;
-      final income = incomeByMonth[month] ?? 0.0;
-      final expenses = expensesByMonth[month] ?? 0.0;
+    void addCard({
+      required int month,
+      required String monthKey,
+      required double revenue,
+      required double income,
+      required double expenses,
+    }) {
       final hasActivity = revenue != 0 || income != 0 || expenses != 0;
       final charge = hasActivity ? chargeAmount.value.toDouble() : 0.0;
       final net = revenue + income - expenses - charge;
-      final monthKey = activeYear == null
-          ? ''
-          : '$activeYear-${month.toString().padLeft(2, '0')}';
-
       cards.add(<String, Object?>{
         'month': month,
         'month_key': monthKey,
@@ -378,21 +465,87 @@ class StaticsController extends GetxController {
         'net': net,
         'has_activity': hasActivity ? 1 : 0,
       });
-
       totalCharge += charge;
       totalNet += net;
     }
 
+    if (!ranged) {
+      for (var month = 1; month <= 12; month++) {
+        addCard(
+          month: month,
+          monthKey: activeYear == null
+              ? ''
+              : '$activeYear-${month.toString().padLeft(2, '0')}',
+          revenue: repairByMonth[month] ?? 0.0,
+          income: incomeByMonth[month] ?? 0.0,
+          expenses: expensesByMonth[month] ?? 0.0,
+        );
+      }
+    } else {
+      final monthKeys = <String>{
+        ...repairByMonthKey.keys,
+        ...incomeByMonthKey.keys,
+        ...expensesByMonthKey.keys,
+      };
+      final from = accountingDateFrom.value;
+      final to = accountingDateTo.value;
+      if (from.isNotEmpty && from.length >= 7) {
+        monthKeys.add(from.substring(0, 7));
+      }
+      if (to.isNotEmpty && to.length >= 7) {
+        monthKeys.add(to.substring(0, 7));
+      }
+      if (from.length >= 7 && to.length >= 7) {
+        var year = int.tryParse(from.substring(0, 4));
+        var month = int.tryParse(from.substring(5, 7));
+        final endYear = int.tryParse(to.substring(0, 4));
+        final endMonth = int.tryParse(to.substring(5, 7));
+        var guard = 0;
+        while (year != null &&
+            month != null &&
+            endYear != null &&
+            endMonth != null &&
+            (year < endYear || (year == endYear && month <= endMonth)) &&
+            guard < 240) {
+          monthKeys.add(
+            '${year.toString().padLeft(4, '0')}-'
+            '${month.toString().padLeft(2, '0')}',
+          );
+          month++;
+          if (month > 12) {
+            month = 1;
+            year++;
+          }
+          guard++;
+        }
+      }
+
+      final sortedKeys = monthKeys.toList()..sort();
+      for (final key in sortedKeys.reversed) {
+        addCard(
+          month: int.tryParse(key.split('-').last) ?? 0,
+          monthKey: key,
+          revenue: repairByMonthKey[key] ?? 0.0,
+          income: incomeByMonthKey[key] ?? 0.0,
+          expenses: expensesByMonthKey[key] ?? 0.0,
+        );
+      }
+    }
+
     accountingCards.value = cards;
     _buildProfitPeriodRows();
-    accountingIncomeAmount.value = incomeByMonth.values.fold<double>(
+    accountingRevenueAmount.value = accountingRevenueRows.fold<double>(
       0,
-      (sum, value) => sum + value,
+      (sum, row) => sum + toDouble(row['total'] ?? row['price']),
     );
-    accountingExpenseAmount.value = expensesByMonth.values.fold<double>(
-      0,
-      (sum, value) => sum + value,
-    );
+    accountingIncomeAmount.value = (ranged
+            ? incomeByMonthKey.values
+            : incomeByMonth.values)
+        .fold<double>(0, (sum, value) => sum + value);
+    accountingExpenseAmount.value = (ranged
+            ? expensesByMonthKey.values
+            : expensesByMonth.values)
+        .fold<double>(0, (sum, value) => sum + value);
     accountingChargeAmount.value = totalCharge;
     netAmount.value = totalNet;
   }
@@ -403,7 +556,9 @@ class StaticsController extends GetxController {
     final monthly = accountingCards
         .map(
           (row) => <String, Object?>{
-            'period_key': toInt(row['month']).toString(),
+            'period_key': (row['month_key']?.toString().isEmpty ?? true)
+                ? toInt(row['month']).toString()
+                : row['month_key'],
             'month': row['month'],
             'month_key': row['month_key'],
             'revenue': row['revenue'],
@@ -427,7 +582,7 @@ class StaticsController extends GetxController {
 
   List<StatisticRow> _buildDailyProfitRows() {
     final revenueByDay = <String, double>{};
-    for (final row in dailyData) {
+    for (final row in accountingRevenueRows) {
       final day = normalizeDayOrOriginal(row['day']);
       revenueByDay[day] = (revenueByDay[day] ?? 0) +
           toDouble(row['total'] ?? row['price']);
@@ -518,8 +673,9 @@ class StaticsController extends GetxController {
     }
 
     final chargedMonths = <String>{};
-    for (final row in cardData) {
+    for (final row in accountingCards) {
       final key = row['month_key']?.toString() ?? '';
+      if (toInt(row['has_activity']) != 1) continue;
       if (RegExp(r'^\d{4}-\d{2}$').hasMatch(key)) chargedMonths.add(key);
     }
     for (final row in accountingRows) {
@@ -604,7 +760,9 @@ class StaticsController extends GetxController {
     }
     selectedProfitKey.value = key;
     if (selectedProfitPeriod.value == 'monthly') {
-      selectedAccountingMonth.value = toInt(row['month']);
+      final monthKey = row['month_key']?.toString() ?? '';
+      selectedAccountingMonth.value =
+          int.tryParse(monthKey.split('-').last) ?? toInt(row['month']);
     }
   }
 
@@ -699,7 +857,19 @@ class StaticsController extends GetxController {
     final next = selectedAccountingMonth.value == month ? 0 : month;
     selectedAccountingMonth.value = next;
     selectedProfitPeriod.value = 'monthly';
-    selectedProfitKey.value = next == 0 ? '' : next.toString();
+    selectedProfitKey.value = next == 0 ? '' : _accountingMonthKey(next);
+  }
+
+  void selectAccountingMonthKey(String key) {
+    if (!RegExp(r'^\d{4}-\d{2}$').hasMatch(key)) return;
+    if (selectedProfitKey.value == key) {
+      selectedProfitKey.value = '';
+      selectedAccountingMonth.value = 0;
+      return;
+    }
+    selectedProfitPeriod.value = 'monthly';
+    selectedProfitKey.value = key;
+    selectedAccountingMonth.value = int.tryParse(key.split('-').last) ?? 0;
   }
 
   void setAccountingTypeFilter(String value) {
@@ -710,6 +880,36 @@ class StaticsController extends GetxController {
 
   void setAccountingSearchQuery(String value) {
     accountingSearchQuery.value = value;
+  }
+
+  Future<void> setAccountingDateFrom(String value) {
+    final normalized = value.trim().isEmpty ? '' : normalizeDay(value);
+    final to = accountingDateTo.value;
+    if (normalized.isNotEmpty &&
+        to.isNotEmpty &&
+        normalized.compareTo(to) > 0) {
+      accountingDateTo.value = normalized;
+    }
+    accountingDateFrom.value = normalized;
+    return _queueAccountingReload();
+  }
+
+  Future<void> setAccountingDateTo(String value) {
+    final normalized = value.trim().isEmpty ? '' : normalizeDay(value);
+    final from = accountingDateFrom.value;
+    if (normalized.isNotEmpty &&
+        from.isNotEmpty &&
+        normalized.compareTo(from) < 0) {
+      accountingDateFrom.value = normalized;
+    }
+    accountingDateTo.value = normalized;
+    return _queueAccountingReload();
+  }
+
+  Future<void> clearAccountingDateRange() {
+    accountingDateFrom.value = '';
+    accountingDateTo.value = '';
+    return _queueAccountingReload();
   }
 
   void toggleAccountingGrouping() {
@@ -743,9 +943,18 @@ class StaticsController extends GetxController {
     final period = selectedProfitPeriod.value;
     final key = selectedProfitKey.value;
     if (period == 'monthly') {
-      final month = int.tryParse(key);
-      if (month != null && month > 0) {
-        rows = rows.where((row) => _monthFromDay(row['day']) == month).toList();
+      if (RegExp(r'^\d{4}-\d{2}$').hasMatch(key)) {
+        rows = rows
+            .where(
+              (row) => normalizeDayOrOriginal(row['day']).startsWith(key),
+            )
+            .toList();
+      } else {
+        final month = int.tryParse(key);
+        if (month != null && month > 0) {
+          rows =
+              rows.where((row) => _monthFromDay(row['day']) == month).toList();
+        }
       }
     } else if (key.isNotEmpty) {
       rows = rows.where((row) {
@@ -761,6 +970,17 @@ class StaticsController extends GetxController {
     final type = accountingTypeFilter.value;
     if (type != 'all') {
       rows = rows.where((row) => _kindOf(row) == type).toList();
+    }
+
+    final from = accountingDateFrom.value;
+    final to = accountingDateTo.value;
+    if (from.isNotEmpty || to.isNotEmpty) {
+      rows = rows.where((row) {
+        final day = normalizeDayOrOriginal(row['day']);
+        if (from.isNotEmpty && day.compareTo(from) < 0) return false;
+        if (to.isNotEmpty && day.compareTo(to) > 0) return false;
+        return true;
+      }).toList();
     }
 
     final term = accountingSearchQuery.value.trim().toLowerCase();
@@ -804,12 +1024,6 @@ class StaticsController extends GetxController {
     final parsed = DateTime.tryParse(value?.toString() ?? '');
     if (parsed != null) return parsed.month;
     return null;
-  }
-
-  static int? _monthFromMonthKey(Object? value) {
-    final text = value?.toString() ?? '';
-    if (text.isEmpty) return null;
-    return int.tryParse(text.split('-').last);
   }
 
   static String? _yearFromDay(Object? value) {

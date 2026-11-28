@@ -712,6 +712,24 @@ abstract class AppLocalizations {
   /// **'CLEAR FILTERS'**
   String get clearFilters;
 
+  /// No description provided for @fromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'FROM DATE'**
+  String get fromDate;
+
+  /// No description provided for @toDate.
+  ///
+  /// In en, this message translates to:
+  /// **'TO DATE'**
+  String get toDate;
+
+  /// No description provided for @clearDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date range'**
+  String get clearDateRange;
+
   /// No description provided for @searchEntries.
   ///
   /// In en, this message translates to:

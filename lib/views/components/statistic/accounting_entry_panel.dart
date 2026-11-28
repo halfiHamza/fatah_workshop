@@ -5,6 +5,7 @@ import 'package:fatah_workshop/models/statistic/statics_controller.dart';
 import 'package:fatah_workshop/views/components/statistic/accounting_entry_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 class AccountingEntryPanel extends StatelessWidget {
   const AccountingEntryPanel({super.key, required this.controller});
@@ -176,6 +177,104 @@ class _AccountingSearchFieldState extends State<AccountingSearchField> {
         ),
         onChanged: widget.controller.setAccountingSearchQuery,
       ),
+    );
+  }
+}
+
+class AccountingDateRangeField extends StatelessWidget {
+  const AccountingDateRangeField({super.key, required this.controller});
+
+  final StaticsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final from = controller.accountingDateFrom.value;
+      final to = controller.accountingDateTo.value;
+
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 160,
+            child: _DateRangeButton(
+              label: from.isEmpty
+                  ? l10n.fromDate
+                  : StaticsController.formatDay(from),
+              onPressed: () => _pickDate(context, isStart: true),
+            ),
+          ),
+          const SizedBox(width: 6),
+          const Icon(Icons.arrow_forward, size: 16),
+          const SizedBox(width: 6),
+          SizedBox(
+            width: 160,
+            child: _DateRangeButton(
+              label: to.isEmpty
+                  ? l10n.toDate
+                  : StaticsController.formatDay(to),
+              onPressed: () => _pickDate(context, isStart: false),
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.clearDateRange,
+            icon: const Icon(Icons.event_busy, size: 18),
+            onPressed: from.isEmpty && to.isEmpty
+                ? null
+                : controller.clearAccountingDateRange,
+          ),
+        ],
+      );
+    });
+  }
+
+  Future<void> _pickDate(BuildContext context, {required bool isStart}) async {
+    final from = controller.accountingDateFrom.value;
+    final to = controller.accountingDateTo.value;
+    final startBound =
+        from.isEmpty ? DateTime(1990) : DateTime.tryParse(from) ?? DateTime(1990);
+    final endBound =
+        to.isEmpty ? DateTime(9999) : DateTime.tryParse(to) ?? DateTime(9999);
+    final first = isStart ? DateTime(1990) : startBound;
+    final last = isStart ? endBound : DateTime(9999);
+    final current = DateTime.tryParse(isStart ? from : to);
+    final initial = _clampDate(current ?? DateTime.now(), first, last);
+
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: first,
+      lastDate: last,
+    );
+    if (picked == null) return;
+
+    final value = DateFormat('yyyy-MM-dd').format(picked);
+    if (isStart) {
+      await controller.setAccountingDateFrom(value);
+    } else {
+      await controller.setAccountingDateTo(value);
+    }
+  }
+
+  static DateTime _clampDate(DateTime value, DateTime first, DateTime last) {
+    if (value.isBefore(first)) return first;
+    if (value.isAfter(last)) return last;
+    return value;
+  }
+}
+
+class _DateRangeButton extends StatelessWidget {
+  const _DateRangeButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      onPressed: onPressed,
+      icon: const Icon(Icons.calendar_month, size: 16),
+      label: Text(label, overflow: TextOverflow.ellipsis),
     );
   }
 }

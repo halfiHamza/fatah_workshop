@@ -23,7 +23,8 @@ class AccountingKpiStrip extends StatelessWidget {
             label: l10n.kpiRevenue,
             value: loading
                 ? '...'
-                : StaticsController.formatMoney(controller.yearlyAmount.value),
+                : StaticsController.formatMoney(
+                    controller.accountingRevenueAmount.value),
             color: Colors.deepOrangeAccent,
             icon: Icons.build_outlined,
             tooltip: l10n.tooltipRevenue,

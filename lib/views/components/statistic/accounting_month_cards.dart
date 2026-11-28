@@ -50,15 +50,19 @@ class AccountingMonthCards extends StatelessWidget {
               itemBuilder: (_, index) {
                 final row = controller.accountingCards[index];
                 final month = StaticsController.toInt(row['month']);
-                final selected =
-                    controller.selectedAccountingMonth.value == month;
+                final monthKey = row['month_key']?.toString() ?? '';
+                final selected = controller.selectedProfitPeriod.value ==
+                        'monthly' &&
+                    controller.selectedProfitKey.value == monthKey;
                 final net = StaticsController.toDouble(row['net']);
 
                 return SizedBox(
                   width: 190,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(10),
-                    onTap: () => controller.selectAccountingMonth(month),
+                    onTap: () => monthKey.isEmpty
+                        ? controller.selectAccountingMonth(month)
+                        : controller.selectAccountingMonthKey(monthKey),
                     child: Card(
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -74,7 +78,9 @@ class AccountingMonthCards extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              StaticsController.formatMonthNumber(month),
+                              monthKey.isEmpty
+                                  ? StaticsController.formatMonthNumber(month)
+                                  : StaticsController.formatMonthKey(monthKey),
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 color:
