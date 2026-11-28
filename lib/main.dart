@@ -1,6 +1,9 @@
 import 'package:bitsdojo_window/bitsdojo_window.dart';
+import 'package:fatah_workshop/controllers/locale/locale_controller.dart';
 import 'package:fatah_workshop/controllers/theme/theme_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:fatah_workshop/l10n/app_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 // import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,6 +13,8 @@ import 'views/pages/index.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final ThemeController themeController = Get.put(ThemeController());
+  final LocaleController localeController = Get.put(LocaleController());
+  await localeController.initialize();
 
   final SharedPreferences sharedPref = await SharedPreferences.getInstance();
   String? themePref = sharedPref.getString('theme');
@@ -24,6 +29,15 @@ void main() async {
     themeMode: themePref == 'light' ? ThemeMode.light : ThemeMode.dark,
     theme: CustomTheme.customLightTheme,
     darkTheme: CustomTheme.customDarkTheme,
+    locale: localeController.locale.value,
+    fallbackLocale: const Locale('en'),
+    supportedLocales: localeController.supportedLocales,
+    localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
     initialRoute: "/",
     getPages: [
       GetPage(

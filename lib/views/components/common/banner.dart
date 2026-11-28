@@ -1,4 +1,5 @@
 import 'package:fatah_workshop/controllers/theme/theme_controller.dart';
+import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -33,8 +34,8 @@ class BannerLogo extends GetView {
                   fontFamily: 'Anton'),
             ),
             Text(
-              'LES SPECIALISTES DU PC PORTABLE',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              l10n.bannerTagline,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
             )
           ],
         )

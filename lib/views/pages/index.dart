@@ -62,8 +62,8 @@ class _IndexState extends State<Index> {
                       ),
                       //pages[indexing.selectedPage.value],
                       Positioned(
-                        right: 0,
-                        top: 90,
+                        right: 24,
+                        top: 18,
                         child: NavBar(
                           sharedPref: widget.sharedPref,
                         ),

@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'package:fatah_workshop/controllers/locale/locale_controller.dart';
+import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/models/common/database.dart';
 import 'package:fatah_workshop/models/common/database_restore.dart';
 import 'package:fatah_workshop/models/statistic/statics_controller.dart';
@@ -16,12 +18,14 @@ class SettingsController extends GetxController {
   late RxString selectedFile = "".obs;
   late RxInt dropDownValue = 0.obs;
   late RxBool chargeValidate = true.obs;
-  final String changeMsg = "You need to restart the application";
   late RxBool changed = false.obs;
   late RxBool empty = false.obs;
   final chargeController = TextEditingController();
   final databaseName = TextEditingController();
   SqlDb database = SqlDb();
+  final LocaleController localeController = Get.find<LocaleController>();
+
+  String get changeMsg => l10n.restartNotice;
 
   String? get userHome =>
       Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'];
@@ -46,6 +50,11 @@ class SettingsController extends GetxController {
         : '${DateTime.now().year.toString()}.db';
     dbFiles.clear();
     Directory dbDir = Directory("$userHome\\workshop databases");
+    if (!dbDir.existsSync()) {
+      dropDownValue.value = -1;
+      selectedFile.value = databaseName;
+      return;
+    }
     await for (var entity in dbDir.list(recursive: true, followLinks: false)) {
       dbFiles.add(entity.path.split('\\').last);
     }
@@ -61,7 +70,7 @@ class SettingsController extends GetxController {
     DbRestore dbRestore = Get.put(DbRestore());
     showGeneralDialog(
       context: context,
-      barrierLabel: "Barrier",
+      barrierLabel: l10n.settingsAction,
       barrierDismissible: false,
       barrierColor: Colors.black.withOpacity(0.5),
       transitionDuration: const Duration(milliseconds: 700),
@@ -69,12 +78,53 @@ class SettingsController extends GetxController {
         return Obx(() => Center(
               child: SizedBox(
                 width: 600,
-                height: 500,
+                height: 560,
                 child: Scaffold(
                   body: Padding(
                     padding: const EdgeInsets.all(28.0),
                     child: Column(
                       children: [
+                        const Divider(),
+                        // language settings
+                        Row(
+                          children: [
+                            const Icon(Icons.language),
+                            const SizedBox(width: 5),
+                            Text(
+                              l10n.settingsLanguage,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                letterSpacing: 1.2,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            DropdownButton<String>(
+                              value: localeController.locale.value.languageCode,
+                              items: [
+                                DropdownMenuItem(
+                                  value: 'en',
+                                  child: Text(l10n.languageEnglish),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'fr',
+                                  child: Text(l10n.languageFrench),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'ar',
+                                  child: Text(l10n.languageArabic),
+                                ),
+                              ],
+                              onChanged: (String? code) {
+                                if (code != null) {
+                                  localeController.changeLocaleCode(code);
+                                }
+                              },
+                            ),
+                          ],
+                        ),
                         const Divider(),
                         // database settings
                         Row(
@@ -84,7 +134,7 @@ class SettingsController extends GetxController {
                               width: 5,
                             ),
                             Text(
-                              "DATABASE",
+                              l10n.databaseTitle,
                               style: TextStyle(
                                 fontSize: 18,
                                 letterSpacing: 1.2,
@@ -145,8 +195,8 @@ class SettingsController extends GetxController {
                             children: [
                               Row(
                                 children: [
-                                  const Text("Database file :",
-                                      style: TextStyle(fontSize: 14)),
+                                  Text(l10n.databaseFileLabel,
+                                      style: const TextStyle(fontSize: 14)),
                                   const SizedBox(
                                     width: 10,
                                   ),
@@ -176,11 +226,14 @@ class SettingsController extends GetxController {
                                         final SharedPreferences sharedPref =
                                             await SharedPreferences
                                                 .getInstance();
-                                        sharedPref.setString('_databaseName',
-                                            dbFiles[dropDownValue.value]);
+                                        await sharedPref.setString(
+                                          '_databaseName',
+                                          dbFiles[dropDownValue.value],
+                                        );
+                                        await SqlDb.reset();
                                         changed.value = true;
                                       },
-                                      tooltip: "Select database",
+                                      tooltip: l10n.selectDatabase,
                                       icon: Icon(
                                         FluentIcons.select_all_on_24_regular,
                                         color: Colors.green[800],
@@ -202,7 +255,7 @@ class SettingsController extends GetxController {
                               ),
                               Row(
                                 children: [
-                                  const Text('Restore database :'),
+                                  Text(l10n.restoreDatabaseLabel),
                                   const SizedBox(width: 10),
                                   IconButton(
                                       onPressed: () async {
@@ -224,7 +277,7 @@ class SettingsController extends GetxController {
                                         dbRestore.progress.value = false;
                                         await databaseFiles();
                                       },
-                                      tooltip: "Select database file",
+                                      tooltip: l10n.selectDatabaseFile,
                                       icon: const Icon(
                                           FluentIcons.folder_20_regular)),
                                   const SizedBox(
@@ -232,7 +285,7 @@ class SettingsController extends GetxController {
                                   ),
                                   empty.value
                                       ? Text(
-                                          "Empty database file ",
+                                          l10n.emptyDatabaseFile,
                                           style: TextStyle(
                                               color: Get.isDarkMode
                                                   ? Colors.grey
@@ -261,7 +314,7 @@ class SettingsController extends GetxController {
                               width: 5,
                             ),
                             Text(
-                              "MONTHLY CHARGE",
+                              l10n.monthlyChargeTitle,
                               style: TextStyle(
                                 fontSize: 18,
                                 letterSpacing: 1.2,
@@ -287,13 +340,13 @@ class SettingsController extends GetxController {
                                     TextCapitalization.characters,
                                 decoration: InputDecoration(
                                   border: const OutlineInputBorder(),
-                                  label: const Text(
-                                    "Charge amount",
+                                  label: Text(
+                                    l10n.chargeAmount,
                                     textAlign: TextAlign.center,
                                   ),
                                   errorText: chargeValidate.value
                                       ? null
-                                      : "Must be number only!",
+                                      : l10n.mustBeNumber,
                                 ),
                                 onChanged: (value) {
                                   if (value.isNotEmpty) {

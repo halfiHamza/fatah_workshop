@@ -1,3 +1,4 @@
+import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/models/home/home_list_view_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -61,7 +62,7 @@ class _HomePageState extends State<HomePage> {
                         child: Row(
                           children: [
                             FilterChip(
-                              label: const Text("HARD"),
+                              label: Text(l10n.filterHard),
                               onSelected: (value) {
                                 setState(() {
                                   dataController.hard.value =
@@ -82,7 +83,7 @@ class _HomePageState extends State<HomePage> {
                               width: 20,
                             ),
                             FilterChip(
-                              label: const Text("MEDIUM"),
+                              label: Text(l10n.filterMedium),
                               onSelected: (value) {
                                 setState(() {
                                   dataController.medium.value =
@@ -103,7 +104,7 @@ class _HomePageState extends State<HomePage> {
                               width: 20,
                             ),
                             FilterChip(
-                              label: const Text("NORMAL"),
+                              label: Text(l10n.filterNormal),
                               onSelected: (value) {
                                 setState(() {
                                   dataController.normal.value =

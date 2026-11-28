@@ -1,3 +1,4 @@
+import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/models/home/home_list_view_controller.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
@@ -25,7 +26,7 @@ class SearchInput extends StatelessWidget {
             },
             icon: const Icon(FluentIcons.arrow_clockwise_48_regular),
           )],
-          hintText: "SEARCH",
+          hintText: l10n.searchHint,
           hintStyle: const MaterialStatePropertyAll(TextStyle(fontWeight: FontWeight.w600, letterSpacing: 1.5)),
           padding: const MaterialStatePropertyAll(
               EdgeInsets.only(left: 15, bottom: 2.5, right: 10)),

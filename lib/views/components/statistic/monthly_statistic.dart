@@ -1,15 +1,14 @@
 // language: Dart, file: lib/views/components/statistic/monthly_statistic.dart, target: Flutter desktop
+import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/models/statistic/statics_controller.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
 class MonthlyStatic extends StatelessWidget {
   MonthlyStatic({Key? key, required this.controller}) : super(key: key);
 
   final StaticsController controller;
-  final NumberFormat money = NumberFormat('#,##0.00', 'en_US');
 
   final List<Color> gradientColors = [
     const Color(0xff23b6e6),
@@ -40,10 +39,10 @@ class MonthlyStatic extends StatelessWidget {
         );
       }
       if (controller.cardData.isEmpty) {
-        return const SizedBox(
+        return SizedBox(
           height: 195,
           width: 330,
-          child: Center(child: Text('NO MONTHLY DATA YET!')),
+          child: Center(child: Text(l10n.noMonthlyData)),
         );
       }
 
@@ -107,8 +106,8 @@ class MonthlyStatic extends StatelessWidget {
                                 size: 35,
                               ),
                               const SizedBox(height: 10),
-                              const Text(
-                                'ITEMS',
+                              Text(
+                                l10n.items,
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w600,
@@ -129,13 +128,13 @@ class MonthlyStatic extends StatelessWidget {
                             children: [
                               Column(
                                 children: [
-                                  const Text(
-                                    'TOTAL AMOUNT',
+                                  Text(
+                                    l10n.totalAmount,
                                     style:
                                         TextStyle(fontWeight: FontWeight.w600),
                                   ),
                                   Text(
-                                    '${money.format(total)} DZD',
+                                    StaticsController.formatMoney(total),
                                     style: const TextStyle(
                                       color: Colors.deepOrangeAccent,
                                       fontSize: 16.0,
@@ -146,13 +145,13 @@ class MonthlyStatic extends StatelessWidget {
                               const SizedBox(height: 20),
                               Column(
                                 children: [
-                                  const Text(
-                                    'AFTER CHARGE',
+                                  Text(
+                                    l10n.afterCharge,
                                     style:
                                         TextStyle(fontWeight: FontWeight.w600),
                                   ),
                                   Text(
-                                    '${money.format(net)} DZD',
+                                    StaticsController.formatMoney(net),
                                     style: const TextStyle(
                                       color: Colors.green,
                                       fontSize: 16.0,

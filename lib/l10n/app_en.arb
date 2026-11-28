@@ -1,0 +1,192 @@
+{
+  "@@locale": "en",
+
+  "navHome": "Home",
+  "navStatistic": "Statistic",
+  "settingsLanguage": "LANGUAGE",
+  "languageEnglish": "English",
+  "languageFrench": "Français",
+  "languageArabic": "العربية",
+
+  "bannerTagline": "LAPTOP SPECIALISTS",
+
+  "restartNotice": "You need to restart the application",
+  "databaseTitle": "DATABASE",
+  "databaseFileLabel": "Database file :",
+  "selectDatabase": "Select database",
+  "restoreDatabaseLabel": "Restore database :",
+  "selectDatabaseFile": "Select database file",
+  "emptyDatabaseFile": "Empty database file",
+  "monthlyChargeTitle": "MONTHLY CHARGE",
+  "chargeAmount": "Charge amount",
+  "mustBeNumber": "Must be number only!",
+
+  "filterHard": "HARD",
+  "filterMedium": "MEDIUM",
+  "filterNormal": "NORMAL",
+  "searchHint": "SEARCH",
+  "workStateTitle": "WORK STATE",
+  "noDataShort": "No Data",
+  "levelNormal": "Normal",
+  "levelMedium": "Medium",
+  "levelHard": "Hard",
+
+  "incompleteInfo": "Incomplete item information",
+  "ok": "OK",
+  "cancelEditing": "Cancel editing",
+  "receiveNumber": "Receive Number",
+  "itemName": "Item name",
+  "serialNumber": "Serial number",
+  "price": "Price",
+  "remark": "Remark",
+  "maintenanceLevel": "Maintenance level :",
+  "editItem": "Edit item",
+  "addItem": "Add item",
+  "confirmDeleteItem": "Confirm to delete this item",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "serialLabel": "Serial:",
+  "remarkLabel": "REMARK:",
+  "itemPictures": "Item pictures",
+  "editThisItem": "Edit this item",
+  "deleteThisItem": "Delete this item",
+  "noItemYet": "NO ITEM YET!",
+  "receiveNumberInfo": "R/N° {number}",
+  "@receiveNumberInfo": {
+    "placeholders": {
+      "number": { "type": "String" }
+    }
+  },
+  "priceWithCurrency": "{amount} {currency}",
+  "@priceWithCurrency": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "currency": { "type": "String" }
+    }
+  },
+  "currencySuffix": "DZA",
+  "closePictures": "Close pictures",
+  "previousPicture": "Previous picture",
+  "nextPicture": "Next picture",
+
+  "tabOverview": "OVERVIEW",
+  "tabAccounting": "ACCOUNTING",
+  "refreshStatistics": "Refresh statistics",
+  "totalOfYear": "TOTAL OF {year}",
+  "@totalOfYear": {
+    "placeholders": {
+      "year": { "type": "String" }
+    }
+  },
+  "totalInDatabase": "TOTAL IN DATABASE",
+  "allYears": "ALL YEARS",
+
+  "kpiRevenue": "REVENUE",
+  "kpiExtraIncome": "EXTRA INCOME",
+  "kpiExpenses": "EXPENSES",
+  "kpiFixedCharge": "FIXED CHARGE",
+  "kpiNet": "NET",
+  "tooltipRevenue": "Repair revenue for the active period",
+  "tooltipExtraIncome": "Income entries added in accounting",
+  "tooltipExpenses": "Expense entries added in accounting",
+  "tooltipFixedCharge": "Monthly fixed charge applied to months with activity",
+  "tooltipNet": "Revenue + extra income - expenses - fixed charge",
+  "settingsAction": "SETTINGS",
+
+  "accountingWithPeriod": "ACCOUNTING — {period}",
+  "@accountingWithPeriod": {
+    "placeholders": {
+      "period": { "type": "String" }
+    }
+  },
+  "addEntry": "ADD ENTRY",
+  "retry": "RETRY",
+  "netProfit": "NET PROFIT",
+  "netFormula": "Revenue + extra income - expenses - fixed charge",
+  "updatedAt": "UPDATED {time}",
+  "@updatedAt": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "monthlyProfit": "MONTHLY PROFIT",
+  "noMonthlyAccountingData": "NO MONTHLY ACCOUNTING DATA YET!",
+  "incomeMinusExpenses": "Income - Expenses",
+  "charge": "Charge",
+  "fixedChargeTooltip": "Fixed charge for this active month",
+  "dailyProfit": "DAILY PROFIT",
+  "weeklyProfit": "WEEKLY PROFIT",
+  "monthlyProfitPeriod": "MONTHLY",
+  "yearlyProfit": "YEARLY PROFIT",
+  "noDailyProfitData": "NO DAILY PROFIT DATA YET!",
+  "noWeeklyProfitData": "NO WEEKLY PROFIT DATA YET!",
+  "noYearlyProfitData": "NO YEARLY PROFIT DATA YET!",
+  "periodDaily": "DAILY",
+  "periodWeekly": "WEEKLY",
+  "periodYearly": "YEARLY",
+  "profitBeforeCharge": "Before fixed monthly charge",
+  "weekNumber": "WEEK {week}",
+  "@weekNumber": {
+    "placeholders": {
+      "week": { "type": "int" }
+    }
+  },
+
+  "accountingEntries": "ACCOUNTING ENTRIES",
+  "filterAllTypes": "ALL TYPES",
+  "filterExpense": "EXPENSE",
+  "filterIncome": "INCOME",
+  "filterAllMonths": "ALL MONTHS",
+  "sortOldestFirst": "Oldest first",
+  "sortNewestFirst": "Newest first",
+  "groupShowFlat": "Show flat list",
+  "groupByDay": "Group by day",
+  "clearFilters": "CLEAR FILTERS",
+  "searchEntries": "Search entries",
+  "noEntriesMatchFilter": "NO ENTRIES MATCH THIS FILTER",
+  "noAccountingEntries": "NO ACCOUNTING ENTRIES YET",
+  "editEntry": "Edit entry",
+  "deleteEntry": "Delete entry",
+  "deleteAccountingEntryTitle": "DELETE ACCOUNTING ENTRY",
+  "deleteEntryConfirm": "Delete {category}?",
+  "@deleteEntryConfirm": {
+    "placeholders": {
+      "category": { "type": "String" }
+    }
+  },
+  "unknownCategory": "Unknown category",
+  "unknownDay": "Unknown day",
+  "unknownMonth": "Unknown month",
+  "unknown": "Unknown",
+  "entriesCount": "{count} entries • {total}",
+  "@entriesCount": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "total": { "type": "String" }
+    }
+  },
+
+  "editAccountingEntry": "EDIT ACCOUNTING ENTRY",
+  "addAccountingEntry": "ADD ACCOUNTING ENTRY",
+  "day": "Day",
+  "dayHint": "yyyy-MM-dd",
+  "category": "Category",
+  "description": "Description",
+  "amount": "Amount",
+  "categoryRequired": "Category is required",
+  "amountPositive": "Enter an amount greater than zero",
+  "useDateFormat": "Use yyyy-MM-dd",
+  "useValidDate": "Use a valid date",
+  "save": "SAVE",
+
+  "dailyAmount": "DAILY AMOUNT",
+  "noDailyData": "NO DAILY DATA YET!",
+  "noItemsForThisDay": "NO ITEMS FOR THIS DAY",
+  "unknownItem": "Unknown item",
+
+  "monthlyStatistics": "MONTHLY STATISTICS",
+  "noMonthlyData": "NO MONTHLY DATA YET!",
+  "items": "ITEMS",
+  "totalAmount": "TOTAL AMOUNT",
+  "afterCharge": "AFTER CHARGE"
+}

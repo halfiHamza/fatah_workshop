@@ -1,4 +1,5 @@
 import 'package:fatah_workshop/controllers/home/input_controller.dart';
+import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/models/home/home_list_view_controller.dart';
 import 'package:fatah_workshop/models/home/level_chart_controller.dart';
 import 'package:fatah_workshop/models/home/work_state_controller.dart';
@@ -45,7 +46,7 @@ class _InputFormState extends State<InputForm> {
                   height: 40,
                   child: Column(
                     children: [
-                      Text("Incomplete item information"),
+                      Text(l10n.incompleteInfo),
                     ],
                   ),
                 ),
@@ -55,9 +56,9 @@ class _InputFormState extends State<InputForm> {
                       onPressed: () {
                         Navigator.pop(context);
                       },
-                      child: const Text(
-                        "Ok",
-                        style: TextStyle(color: Colors.lightBlue),
+                      child: Text(
+                        l10n.ok,
+                        style: const TextStyle(color: Colors.lightBlue),
                       )),
                 ],
               );
@@ -82,7 +83,7 @@ class _InputFormState extends State<InputForm> {
           Obx(() => inputController.edit.value
               ? TextButton(
                   onPressed: () => inputController.restForm(),
-                  child: const Text("Cancel editing"))
+                  child: Text(l10n.cancelEditing))
               : const SizedBox()),
           const SizedBox(
             height: 20,
@@ -141,12 +142,13 @@ class _InputFormState extends State<InputForm> {
               border:
                   const OutlineInputBorder(borderSide: BorderSide(width: 0.5)),
               // errorText: "Must be numbers only",
-              label: const Text(
-                "Receive Number",
-                style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.w600),
+              label: Text(
+                l10n.receiveNumber,
+                style: const TextStyle(
+                    fontSize: 16.0, fontWeight: FontWeight.w600),
                 textAlign: TextAlign.center,
               ),
-              errorText: receiveValidate ? null : "Must be number only!",
+              errorText: receiveValidate ? null : l10n.mustBeNumber,
             ),
             onChanged: (value) {
               setState(() {
@@ -168,11 +170,13 @@ class _InputFormState extends State<InputForm> {
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.w600),
             textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(
-                border: OutlineInputBorder(borderSide: BorderSide(width: 0.5)),
+            decoration: InputDecoration(
+                border: const OutlineInputBorder(
+                    borderSide: BorderSide(width: 0.5)),
                 label: Text(
-                  "Item name",
-                  style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.w600),
+                  l10n.itemName,
+                  style: const TextStyle(
+                      fontSize: 16.0, fontWeight: FontWeight.w600),
                   textAlign: TextAlign.center,
                 )),
           ),
@@ -184,11 +188,13 @@ class _InputFormState extends State<InputForm> {
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.w600),
             textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(
-                border: OutlineInputBorder(borderSide: BorderSide(width: 0.5)),
+            decoration: InputDecoration(
+                border: const OutlineInputBorder(
+                    borderSide: BorderSide(width: 0.5)),
                 label: Text(
-                  "Serial number",
-                  style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.w600),
+                  l10n.serialNumber,
+                  style: const TextStyle(
+                      fontSize: 16.0, fontWeight: FontWeight.w600),
                   textAlign: TextAlign.center,
                 )),
           ),
@@ -202,10 +208,11 @@ class _InputFormState extends State<InputForm> {
             decoration: InputDecoration(
                 border: const OutlineInputBorder(
                     borderSide: BorderSide(width: 0.5)),
-                errorText: priceValidate ? null : "Must be number only!",
-                label: const Text(
-                  "Price",
-                  style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.w600),
+                errorText: priceValidate ? null : l10n.mustBeNumber,
+                label: Text(
+                  l10n.price,
+                  style: const TextStyle(
+                      fontSize: 16.0, fontWeight: FontWeight.w600),
                   textAlign: TextAlign.center,
                 )),
             onChanged: (value) {
@@ -229,11 +236,13 @@ class _InputFormState extends State<InputForm> {
             maxLines: 3,
             textAlign: TextAlign.left,
             style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.w600),
-            decoration: const InputDecoration(
-                border: OutlineInputBorder(borderSide: BorderSide(width: 0.5)),
+            decoration: InputDecoration(
+                border: const OutlineInputBorder(
+                    borderSide: BorderSide(width: 0.5)),
                 label: Text(
-                  "Remark",
-                  style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.w600),
+                  l10n.remark,
+                  style: const TextStyle(
+                      fontSize: 16.0, fontWeight: FontWeight.w600),
                   textAlign: TextAlign.center,
                 )),
           ),
@@ -242,9 +251,10 @@ class _InputFormState extends State<InputForm> {
           ),
           Row(
             children: [
-              const Text(
-                "Maintenance level :",
-                style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.w500),
+              Text(
+                l10n.maintenanceLevel,
+                style: const TextStyle(
+                    fontSize: 16.0, fontWeight: FontWeight.w500),
               ),
               const SizedBox(
                 width: 20.0,
@@ -258,26 +268,26 @@ class _InputFormState extends State<InputForm> {
                     icon: const Icon(Icons.keyboard_arrow_down),
 
                     // Array list of items
-                    items: const [
+                    items: [
                       DropdownMenuItem(
                         value: 0,
                         child: Text(
-                          "Normal",
-                          style: TextStyle(color: Colors.blueAccent),
+                          l10n.levelNormal,
+                          style: const TextStyle(color: Colors.blueAccent),
                         ),
                       ),
                       DropdownMenuItem(
                         value: 1,
                         child: Text(
-                          "Medium",
-                          style: TextStyle(color: Colors.orange),
+                          l10n.levelMedium,
+                          style: const TextStyle(color: Colors.orange),
                         ),
                       ),
                       DropdownMenuItem(
                         value: 2,
                         child: Text(
-                          "Hard",
-                          style: TextStyle(color: Colors.red),
+                          l10n.levelHard,
+                          style: const TextStyle(color: Colors.red),
                         ),
                       )
                     ],
@@ -330,8 +340,8 @@ class _InputFormState extends State<InputForm> {
                     ? const Icon(FluentIcons.edit_28_regular)
                     : const Icon(FluentIcons.add_28_regular),
                 label: inputController.edit.value
-                    ? const Text("Edit item")
-                    : const Text("Add item"),
+                    ? Text(l10n.editItem)
+                    : Text(l10n.addItem),
                 style: const ButtonStyle(
                     minimumSize: MaterialStatePropertyAll(Size(200, 50))),
               )),

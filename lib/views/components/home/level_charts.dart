@@ -1,3 +1,4 @@
+import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/ui/themes.dart';
 import 'package:fatah_workshop/models/home/level_chart_controller.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -84,7 +85,7 @@ class _LevelPieChartState extends State<LevelPieChart> {
                                 PieChartSectionData(
                                   color: Colors.grey,
                                   value: 100,
-                                  title: 'No Data',
+                                  title: l10n.noDataShort,
                                   radius: 50,
                                   titleStyle: const TextStyle(
                                     fontSize: 16,
@@ -108,7 +109,7 @@ class _LevelPieChartState extends State<LevelPieChart> {
             children: <Widget>[
               Indicator(
                 color: AppColors.contentColorBlue,
-                text: 'Normal',
+                text: l10n.levelNormal,
                 isSquare: false,
               ),
               SizedBox(
@@ -116,7 +117,7 @@ class _LevelPieChartState extends State<LevelPieChart> {
               ),
               Indicator(
                 color: Colors.orange,
-                text: 'Medium',
+                text: l10n.levelMedium,
                 isSquare: false,
               ),
               SizedBox(
@@ -124,7 +125,7 @@ class _LevelPieChartState extends State<LevelPieChart> {
               ),
               Indicator(
                 color: Colors.redAccent,
-                text: 'Hard',
+                text: l10n.levelHard,
                 isSquare: false,
               ),
               SizedBox(

@@ -1,7 +1,9 @@
+import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/ui/themes.dart';
 import 'package:fatah_workshop/models/home/work_state_controller.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:get/get.dart';
 
 class WorkLineChart extends StatefulWidget {
@@ -26,9 +28,9 @@ class _LineChartState extends State<WorkLineChart> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Text(
-          "WORK STATE",
-          style: TextStyle(
+        Text(
+          l10n.workStateTitle,
+          style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppColors.contentColorBlue),
@@ -106,48 +108,13 @@ Widget bottomTitleWidgets(double value, TitleMeta meta) {
     fontWeight: FontWeight.w600,
     fontSize: 14,
   );
-  Widget text;
-  switch (value.toInt()) {
-    case 1:
-      text = const Text('Jan', style: style);
-      break;
-    case 2:
-      text = const Text('Feb', style: style);
-      break;
-    case 3:
-      text = const Text('Mar', style: style);
-      break;
-    case 4:
-      text = const Text('Apr', style: style);
-      break;
-    case 5:
-      text = const Text('May', style: style);
-      break;
-    case 6:
-      text = const Text('Jun', style: style);
-      break;
-    case 7:
-      text = const Text('Jul', style: style);
-      break;
-    case 8:
-      text = const Text('Aug', style: style);
-      break;
-    case 9:
-      text = const Text('Sep', style: style);
-      break;
-    case 10:
-      text = const Text('Oct', style: style);
-      break;
-    case 11:
-      text = const Text('Nov', style: style);
-      break;
-    default:
-      text = const Text('Dec', style: style);
-      break;
-  }
+  final int month = value.round();
+  final String label = month < 1 || month > 12
+      ? ''
+      : DateFormat.MMM().format(DateTime(2000, month));
 
   return SideTitleWidget(
     meta: meta,
-    child: text,
+    child: label.isEmpty ? const SizedBox.shrink() : Text(label, style: style),
   );
 }

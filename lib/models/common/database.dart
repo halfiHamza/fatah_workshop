@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dart_random_choice/dart_random_choice.dart';
+import 'package:fatah_workshop/models/common/database_schema.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math';
@@ -45,31 +46,30 @@ class SqlDb {
         options: OpenDatabaseOptions(
           singleInstance: false,
           readOnly: false,
+          version: workshopSchemaVersion,
           onConfigure: _onCreate,
+          onCreate: (db, version) => ensureWorkshopSchema(db),
+          onUpgrade: (db, oldVersion, newVersion) => migrateWorkshopSchema(
+                db,
+                fromVersion: oldVersion,
+                toVersion: newVersion,
+              ),
         ));
-    try {
-      await localdb.execute('ALTER TABLE repair ADD COLUMN serial_number TEXT');
-    } catch (_) {
-      // Column already exists on upgraded databases.
-    }
+    await ensureWorkshopSchema(localdb);
     return localdb;
   }
 
+  static Future<void> reset() async {
+    final Database? cached = _db;
+    _db = null;
+    _dbName = null;
+    if (cached != null && cached.isOpen) {
+      await cached.close();
+    }
+  }
+
   _onCreate(Database db) async {
-    await db.execute('''
-          CREATE TABLE IF NOT EXISTS `repair` (
-            `id` INTEGER PRIMARY KEY AUTOINCREMENT,
-            `day` DATE,
-            `receive_n` INTEGER,
-            `item` TEXT VARCHAR(255),
-            `price` REAL,
-            `remark` TEXT VARCHAR(255),
-            `level` INTEGER DEFAULT 0,
-            `serial_number` TEXT,
-            `picture_a` TEXT,
-            `picture_b` TEXT,
-            `picture_c` TEXT)
-          ''');
+    await ensureWorkshopSchema(db);
   }
 
   insertData(

@@ -1,26 +1,25 @@
 // language: Dart, file: lib/views/components/statistic/daily_statistic.dart, target: Flutter desktop
+import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/models/statistic/statics_controller.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 
 class DailyStatics extends StatelessWidget {
   DailyStatics({Key? key, required this.controller}) : super(key: key);
 
   final StaticsController controller;
-  final NumberFormat money = NumberFormat('#,##0.00', 'en_US');
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Padding(
-          padding: EdgeInsets.all(8.0),
+        Padding(
+          padding: const EdgeInsets.all(8.0),
           child: Text(
-            'DAILY AMOUNT',
-            style: TextStyle(
+            l10n.dailyAmount,
+            style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
               color: Colors.blue,
@@ -41,7 +40,7 @@ class DailyStatics extends StatelessWidget {
               );
             }
             if (controller.dailyData.isEmpty) {
-              return const Center(child: Text('NO DAILY DATA YET!'));
+              return Center(child: Text(l10n.noDailyData));
             }
 
             return ResponsiveGridList(
@@ -68,7 +67,7 @@ class DailyStatics extends StatelessWidget {
                       ),
                     ),
                     trailing: Text(
-                      '${money.format(total)} DZD',
+                      StaticsController.formatMoney(total),
                       style: TextStyle(
                         fontSize: 16.0,
                         color: Colors.green[500],
@@ -80,9 +79,9 @@ class DailyStatics extends StatelessWidget {
                         final details = controller.dailyDetails[day] ??
                             const <StatisticRow>[];
                         if (details.isEmpty) {
-                          return const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
-                            child: Text('NO ITEMS FOR THIS DAY'),
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Text(l10n.noItemsForThisDay),
                           );
                         }
                         return Column(
@@ -93,10 +92,10 @@ class DailyStatics extends StatelessWidget {
                                 FluentIcons.phone_laptop_20_regular,
                               ),
                               title: Text(
-                                item['item']?.toString() ?? 'Unknown item',
+                                item['item']?.toString() ?? l10n.unknownItem,
                               ),
                               trailing: Text(
-                                '${money.format(StaticsController.toDouble(item['price']))} DZD',
+                                StaticsController.formatMoney(item['price']),
                                 style: const TextStyle(fontSize: 16.0),
                               ),
                             );

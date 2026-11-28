@@ -1,3 +1,4 @@
+import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/models/common/database.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -207,7 +208,7 @@ class _PictureViewerDialogState extends State<PictureViewerDialog> {
               right: 8,
               child: IconButton(
                 onPressed: () => Navigator.of(context).pop(),
-                tooltip: "Close pictures",
+                tooltip: l10n.closePictures,
                 color: Colors.white,
                 icon: const Icon(Icons.close, size: 30),
               ),
@@ -215,14 +216,14 @@ class _PictureViewerDialogState extends State<PictureViewerDialog> {
             if (hasMultiple)
               _arrow(
                 icon: Icons.arrow_back_ios_new,
-                tooltip: "Previous picture",
+                tooltip: l10n.previousPicture,
                 isLeft: true,
                 onPressed: _currentIndex > 0 ? () => _goToPage(_currentIndex - 1) : null,
               ),
             if (hasMultiple)
               _arrow(
                 icon: Icons.arrow_forward_ios,
-                tooltip: "Next picture",
+                tooltip: l10n.nextPicture,
                 isLeft: false,
                 onPressed: _currentIndex < widget.pictures.length - 1
                     ? () => _goToPage(_currentIndex + 1)

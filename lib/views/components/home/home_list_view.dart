@@ -1,7 +1,9 @@
 import 'package:fatah_workshop/controllers/home/input_controller.dart';
+import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/models/home/home_list_view_controller.dart';
 import 'package:fatah_workshop/models/home/level_chart_controller.dart';
 import 'package:fatah_workshop/models/home/pictures_controller.dart';
+import 'package:fatah_workshop/models/statistic/statics_controller.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -20,9 +22,7 @@ class _DataGridViewState extends State<DataGridView> {
   final PicturesController picturesController = Get.put(PicturesController());
   final InputController inputController = Get.put(InputController());
   final LevelChartController levelController = Get.put(LevelChartController());
-  final money =  NumberFormat("#,##0.00", "en_US");
 
-  List<String> level = ['Normal', 'Medium', 'Hard'];
   List<Color> levelColor = [Colors.blue, Colors.orange, Colors.red];
 
   Future<bool> deleteCard({required int id, required int index}) async {
@@ -38,11 +38,11 @@ class _DataGridViewState extends State<DataGridView> {
                   size: 50,
                 ),
                 iconColor: const Color(0xFF526480),
-                content: const SizedBox(
+                content: SizedBox(
                   height: 40,
                   child: Column(
                     children: [
-                      Text("Confirm to delete this item"),
+                      Text(l10n.confirmDeleteItem),
                     ],
                   ),
                 ),
@@ -52,9 +52,9 @@ class _DataGridViewState extends State<DataGridView> {
                       onPressed: () {
                         Navigator.pop(context);
                       },
-                      child: const Text(
-                        "Cancel",
-                        style: TextStyle(color: Colors.lightBlue),
+                      child: Text(
+                        l10n.cancel,
+                        style: const TextStyle(color: Colors.lightBlue),
                       )),
                   TextButton(
                       onPressed: () {
@@ -62,9 +62,9 @@ class _DataGridViewState extends State<DataGridView> {
                         levelController.getLevels();
                         Navigator.pop(context);
                       },
-                      child: const Text(
-                        "Delete",
-                        style: TextStyle(color: Colors.red),
+                      child: Text(
+                        l10n.delete,
+                        style: const TextStyle(color: Colors.red),
                       )),
                 ],
               );
@@ -74,6 +74,11 @@ class _DataGridViewState extends State<DataGridView> {
 
   @override
   Widget build(BuildContext context) {
+    final List<String> level = [
+      l10n.levelNormal,
+      l10n.levelMedium,
+      l10n.levelHard,
+    ];
     return Obx(() {
           return controller.data.isNotEmpty ? ResponsiveGridList(
             horizontalGridMargin: 20,
@@ -97,7 +102,8 @@ class _DataGridViewState extends State<DataGridView> {
                                 color:
                                     levelColor[controller.data[index]['level']],
                               )),
-                          Text("R/N° ${controller.data[index]['receive_n']}"),
+                          Text(l10n.receiveNumberInfo(
+                              '${controller.data[index]['receive_n']}')),
                           Text(
                             DateFormat.yMMMd().format(DateTime.parse(
                                 "${controller.data[index]['day']}")),
@@ -130,7 +136,7 @@ class _DataGridViewState extends State<DataGridView> {
                                   Padding(
                                     padding: const EdgeInsets.only(top: 4),
                                     child: Text(
-                                      'Serial: ${controller.data[index]['serial_number']}',
+                                      '${l10n.serialLabel} ${controller.data[index]['serial_number']}',
                                       style: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w500,
@@ -146,7 +152,7 @@ class _DataGridViewState extends State<DataGridView> {
                                   children: [
                                     Text(
                                       softWrap: true,
-                                      'REMARK:',
+                                      l10n.remarkLabel,
                                       style: TextStyle(
                                           fontWeight: FontWeight.w600,
                                           color: Colors.grey[400]),
@@ -164,9 +170,11 @@ class _DataGridViewState extends State<DataGridView> {
                             width: 10,
                           ),
                           Text(
-                              controller.data[index]['price'].runtimeType == String
-                            ? '${money.format(int.parse(controller.data[index]['price']))} DZA'
-                            : '${money.format(controller.data[index]['price'])} DZA',
+                              l10n.priceWithCurrency(
+                                StaticsController.formatAmount(
+                                    controller.data[index]['price']),
+                                l10n.currencySuffix,
+                              ),
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
@@ -188,7 +196,7 @@ class _DataGridViewState extends State<DataGridView> {
                                     context: context,
                                     id: controller.data[index]['id'] as int);
                               },
-                              tooltip: "Item pictures",
+                              tooltip: l10n.itemPictures,
                               icon: const Icon(
                                 FluentIcons.camera_16_regular,
                                 size: 20,
@@ -200,7 +208,7 @@ class _DataGridViewState extends State<DataGridView> {
                                   onPressed: () {
                                     inputController.editCard(card: controller.data[index], index: index);
                                   },
-                                  tooltip: "Edit this item",
+                                  tooltip: l10n.editThisItem,
                                   icon: const Icon(
                                     FluentIcons
                                         .text_bullet_list_square_edit_20_regular,
@@ -210,7 +218,7 @@ class _DataGridViewState extends State<DataGridView> {
                                   onPressed: () => deleteCard(
                                       id: controller.data[index]['id'] as int,
                                       index: index),
-                                  tooltip: "Delete this item",
+                                  tooltip: l10n.deleteThisItem,
                                   icon: const Icon(
                                     FluentIcons.delete_12_regular,
                                     size: 20,
@@ -228,7 +236,7 @@ class _DataGridViewState extends State<DataGridView> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(FluentIcons.bot_24_regular, size: 60, color: Colors.grey[400],),
-              Text("NO ITEM YET!", style: TextStyle(fontWeight: FontWeight.w600, fontSize: 24, color: Colors.grey[400]),)
+              Text(l10n.noItemYet, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 24, color: Colors.grey[400]),)
             ],
           ),);
         });

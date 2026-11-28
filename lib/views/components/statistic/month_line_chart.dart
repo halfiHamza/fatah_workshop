@@ -1,9 +1,11 @@
 // language: Dart, file: lib/views/components/statistic/month_line_chart.dart, target: Flutter desktop
+import 'package:fatah_workshop/l10n/l10n.dart';
 import 'package:fatah_workshop/models/statistic/statics_controller.dart';
 import 'package:fatah_workshop/ui/themes.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 class MonthsLineChart extends StatefulWidget {
   const MonthsLineChart({super.key, required this.controller});
@@ -25,8 +27,8 @@ class _LineChartState extends State<MonthsLineChart> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'MONTHLY STATISTICS',
+        Text(
+          l10n.monthlyStatistics,
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
@@ -52,7 +54,7 @@ class _LineChartState extends State<MonthsLineChart> {
                 );
               }
               if (!widget.controller.hasData.value) {
-                return const Center(child: Text('NO MONTHLY DATA YET!'));
+                return Center(child: Text(l10n.noMonthlyData));
               }
 
               return LineChart(
@@ -134,23 +136,9 @@ class _LineChartState extends State<MonthsLineChart> {
 Widget bottomTitleWidgets(double value, TitleMeta meta) {
   const style = TextStyle(fontWeight: FontWeight.w600, fontSize: 14);
 
-  const months = <int, String>{
-    1: 'Jan',
-    2: 'Feb',
-    3: 'Mar',
-    4: 'Apr',
-    5: 'May',
-    6: 'Jun',
-    7: 'Jul',
-    8: 'Aug',
-    9: 'Sep',
-    10: 'Oct',
-    11: 'Nov',
-    12: 'Dec',
-  };
-
-  final label = months[value.round()];
-  if (label == null) return const SizedBox.shrink();
+  final int month = value.round();
+  if (month < 1 || month > 12) return const SizedBox.shrink();
+  final String label = DateFormat.MMM().format(DateTime(2000, month));
 
   return SideTitleWidget(
     meta: meta,
